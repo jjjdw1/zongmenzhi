@@ -64,7 +64,7 @@ jobs:
       - name: 加装 android 平台
         run: cd build && cordova platform add android@12
 
-      - name: 替换安卓图标
+      - name: 替换安卓图标（不依赖 ImageMagick）
         run: |
           set -e
           ICON=""
@@ -72,17 +72,16 @@ jobs:
           if [ -z "$ICON" ]; then
             mkdir -p materials
             curl -fsL "https://aka.doubaocdn.com/s/J93W9sRI4m" -o materials/icon_512.png || true
-            if [ -f materials/icon_512.png ] && [ "$(stat -c%s materials/icon_512.png 2>/dev/null || echo 0)" -gt 20000 ]; then
-              ICON=materials/icon_512.png
-            fi
+            if [ -s materials/icon_512.png ]; then ICON=materials/icon_512.png; fi
           fi
-          if [ -z "$ICON" ]; then echo "没有图标，跳过"; exit 0; fi
-          if command -v magick >/dev/null 2>&1; then IM=magick; else IM=convert; fi
-          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            d=${pair%%:*}; s=${pair##*:}
-            mkdir -p "build/platforms/android/app/src/main/res/mipmap-$d"
-            $IM "$ICON" -resize "${s}x${s}" "build/platforms/android/app/src/main/res/mipmap-$d/ic_launcher.png"
+          if [ -z "$ICON" ]; then echo "没有可用图标，跳过"; exit 0; fi
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            DIR="build/platforms/android/app/src/main/res/mipmap-$d"
+            mkdir -p "$DIR"
+            cp "$ICON" "$DIR/ic_launcher.png"
+            cp "$ICON" "$DIR/ic_launcher_round.png"
           done
+          echo "图标已替换：$ICON"
 
       - name: 构建 APK
         run: cd build && cordova build android
