@@ -1,0 +1,3088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>宗门志：七席空悬</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --ink: #0e1116;
+  --ink2: #151a21;
+  --paper: #ece6d8;
+  --paper-dim: #a9a294;
+  --muted: #7d7a72;
+  --gold: #c9a96a;
+  --gold-dim: #8d7746;
+  --line: rgba(201, 169, 106, 0.22);
+  --red: #b9554a;
+  --green: #6f9c78;
+  --blue: #6d8fa8;
+}
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+html { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(201, 169, 106, 0.10), transparent 60%),
+    radial-gradient(90% 60% at 50% 100%, rgba(70, 90, 110, 0.16), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 3px);
+}
+
+#app { position: relative; z-index: 1; max-width: 540px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ---------- 标题页 ---------- */
+.title-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px 26px 40px; text-align: center; }
+.title-mark { font-size: 13px; letter-spacing: 6px; color: var(--gold-dim); margin-bottom: 18px; }
+.title-main { font-size: 40px; letter-spacing: 8px; color: var(--paper); margin: 0; font-weight: 500; }
+.title-sub { font-size: 15px; letter-spacing: 4px; color: var(--gold); margin: 10px 0 26px; }
+.title-desc { font-size: 14px; color: var(--paper-dim); line-height: 2; text-align: left; border-left: 2px solid var(--line); padding-left: 14px; margin: 0 0 34px; }
+.title-desc p { margin: 0 0 6px; }
+.title-actions { display: flex; flex-direction: column; gap: 12px; }
+.seed-row { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 18px; color: var(--muted); font-size: 12px; }
+.seed-row input { width: 120px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--paper); padding: 6px 10px; border-radius: 6px; font-family: inherit; text-align: center; }
+
+/* ---------- 按钮 ---------- */
+button { font-family: inherit; font-size: 14px; cursor: pointer; border: none; background: none; color: inherit; }
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border: 1px solid var(--line); border-radius: 4px; color: var(--paper); background: rgba(255,255,255,0.03); transition: .15s; letter-spacing: 1px; }
+.btn:active { transform: translateY(1px); background: rgba(201,169,106,0.12); }
+.btn.primary { border-color: var(--gold-dim); background: linear-gradient(180deg, rgba(201,169,106,0.24), rgba(201,169,106,0.10)); color: #f2e7cf; }
+.btn.ghost { color: var(--muted); border-color: rgba(255,255,255,0.10); }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .38; pointer-events: none; }
+
+/* ---------- 头部 ---------- */
+.hdr { position: sticky; top: 0; z-index: 20; padding: 12px 16px 8px; background: linear-gradient(180deg, #0e1116 70%, rgba(14,17,22,0.86)); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+.hdr-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.sect-name { font-size: 20px; letter-spacing: 3px; }
+.sect-date { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+.qi { text-align: right; font-size: 12px; color: var(--gold); letter-spacing: 2px; }
+.qi small { display: block; color: var(--muted); letter-spacing: 0; font-size: 11px; margin-top: 2px; }
+
+.res { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.res::-webkit-scrollbar { display: none; }
+.res-item { flex: 0 0 auto; font-size: 11px; padding: 3px 9px; border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; color: var(--paper-dim); background: rgba(255,255,255,0.03); }
+.res-item b { color: var(--paper); font-weight: 500; margin-left: 3px; }
+.res-item.warn b { color: var(--red); }
+
+/* ---------- 页签 ---------- */
+.tabs { position: sticky; top: 96px; z-index: 19; display: flex; gap: 2px; padding: 6px 10px; background: rgba(14,17,22,0.92); border-bottom: 1px solid rgba(255,255,255,0.05); backdrop-filter: blur(8px); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; padding: 6px 13px; font-size: 13px; color: var(--muted); letter-spacing: 2px; border-bottom: 2px solid transparent; border-radius: 3px; }
+.tab.on { color: var(--gold); border-bottom-color: var(--gold-dim); }
+.tab .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--red); margin-left: 4px; vertical-align: 6px; }
+
+/* ---------- 主区 ---------- */
+.main { flex: 1; padding: 14px 14px 96px; }
+.card { border: 1px solid rgba(255,255,255,0.07); border-radius: 6px; padding: 14px; margin-bottom: 12px; background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015)); }
+.card.accent { border-color: var(--line); }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 10px; }
+.sec-h:first-child { margin-top: 0; }
+.sec-t { font-size: 14px; letter-spacing: 3px; color: var(--gold); }
+.sec-n { font-size: 11px; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.dim { color: var(--paper-dim); }
+.gold { color: var(--gold); }
+.red { color: var(--red); }
+.green { color: var(--green); }
+.line { height: 1px; background: rgba(255,255,255,0.06); margin: 12px 0; }
+
+/* 月报 */
+.report p { margin: 0 0 6px; font-size: 13.5px; color: var(--paper-dim); line-height: 1.85; }
+.report p:first-child { color: var(--gold); letter-spacing: 1px; margin-bottom: 10px; }
+.report p.warnline { color: #d8a487; }
+
+/* 事件 */
+.ev { border-color: rgba(185, 85, 74, 0.28); background: linear-gradient(180deg, rgba(120,50,44,0.14), rgba(255,255,255,0.015)); }
+.ev-t { font-size: 15px; letter-spacing: 2px; color: #e3c3b3; margin-bottom: 8px; }
+.ev-x { font-size: 13.5px; color: var(--paper-dim); line-height: 1.85; margin-bottom: 12px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.10); border-radius: 4px; background: rgba(255,255,255,0.02); }
+.opt:active { background: rgba(201,169,106,0.12); }
+.opt-l { font-size: 14px; color: var(--paper); }
+.opt-h { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+/* 弟子卡 */
+.dc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.nm { font-size: 16px; letter-spacing: 2px; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.14); color: var(--paper-dim); margin-left: 6px; vertical-align: 2px; }
+.tag.gold { border-color: var(--gold-dim); color: var(--gold); }
+.tag.red { border-color: rgba(185,85,74,0.4); color: #d99a90; }
+.tag.green { border-color: rgba(111,156,120,0.4); color: #a8c9ae; }
+.bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 8px; }
+.bar-i { font-size: 10.5px; color: var(--muted); }
+.bar-t { height: 4px; border-radius: 3px; background: rgba(255,255,255,0.08); margin-top: 3px; overflow: hidden; }
+.bar-f { height: 100%; border-radius: 3px; background: var(--green); }
+.bar-f.mid { background: #c2a05a; }
+.bar-f.low { background: var(--red); }
+.jobs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { font-size: 12px; padding: 5px 10px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.10); color: var(--muted); }
+.chip.on { border-color: var(--gold-dim); color: var(--gold); background: rgba(201,169,106,0.10); }
+.li { font-size: 12.5px; color: var(--paper-dim); margin: 4px 0; }
+
+/* 建筑 */
+.bd { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+.bd:last-child { border-bottom: none; }
+.bd-n { font-size: 14px; }
+.bd-d { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 2px; }
+.bd-b { flex: 0 0 auto; text-align: right; }
+.bd-b .btn { padding: 6px 12px; font-size: 12px; }
+
+/* 外交 */
+.dp { border: 1px solid rgba(255,255,255,0.07); border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+.dp-t { display: flex; justify-content: space-between; align-items: baseline; }
+.dp-n { font-size: 15px; letter-spacing: 2px; }
+.dp-d { font-size: 12.5px; color: var(--paper-dim); line-height: 1.8; margin: 6px 0; }
+.dp-m { font-size: 11.5px; color: var(--muted); }
+.rel-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 3px; margin: 8px 0; position: relative; }
+.rel-f { height: 100%; border-radius: 3px; background: var(--green); position: absolute; top: 0; left: 50%; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.acts .chip { font-size: 11.5px; padding: 5px 9px; }
+.acts .chip[disabled] { opacity: .35; }
+
+/* 秘境 */
+.place { display: flex; justify-content: space-between; align-items: center; }
+.big-num { font-size: 22px; color: var(--gold); letter-spacing: 1px; }
+.clue-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.clue-name { width: 34px; font-size: 13px; color: var(--paper-dim); }
+.dots { display: flex; gap: 4px; }
+.dot-i { width: 14px; height: 6px; border-radius: 2px; background: rgba(255,255,255,0.10); }
+.dot-i.on { background: var(--gold); }
+
+/* 宗门志 */
+.log-i { padding: 8px 0 8px 12px; border-left: 1px solid rgba(201,169,106,0.25); font-size: 13px; color: var(--paper-dim); position: relative; }
+.log-i::before { content: ""; position: absolute; left: -3px; top: 15px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold-dim); }
+.log-d { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+
+/* ---------- 底栏 ---------- */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 540px; margin: 0 auto; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(0deg, #0e1116 60%, rgba(14,17,22,0.88)); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
+.bar-info { flex: 1; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.bar-info b { color: var(--paper-dim); font-weight: 400; }
+.bar .btn { flex: 0 0 auto; padding: 12px 22px; }
+
+/* ---------- 弹层 ---------- */
+.mask { position: fixed; inset: 0; background: rgba(5,7,10,0.72); z-index: 40; display: flex; align-items: flex-end; justify-content: center; backdrop-filter: blur(2px); }
+.sheet { width: 100%; max-width: 540px; max-height: 82vh; overflow-y: auto; background: #12161c; border-top: 1px solid var(--line); border-radius: 12px 12px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); animation: up .22s ease-out; }
+@keyframes up { from { transform: translateY(24px); opacity: .6 } to { transform: none; opacity: 1 } }
+.sh-t { font-size: 16px; letter-spacing: 3px; color: var(--gold); margin-bottom: 12px; }
+.sh-x { font-size: 14px; line-height: 1.9; color: var(--paper-dim); white-space: pre-wrap; }
+.sh-x .k { color: var(--paper); }
+
+/* 结局 */
+.end-wrap { padding: 60px 20px 40px; text-align: center; }
+.end-mark { font-size: 12px; letter-spacing: 6px; color: var(--gold-dim); }
+.end-title { font-size: 30px; letter-spacing: 6px; margin: 14px 0 6px; }
+.end-tier { font-size: 18px; color: var(--gold); letter-spacing: 4px; margin-bottom: 22px; }
+.end-text { font-size: 14px; color: var(--paper-dim); line-height: 2; text-align: left; margin-bottom: 22px; white-space: pre-wrap; }
+.end-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+.end-cell { border: 1px solid var(--line); border-radius: 4px; padding: 10px 6px; }
+.end-cell b { display: block; font-size: 19px; color: var(--gold); font-weight: 400; }
+.end-cell span { font-size: 11px; color: var(--muted); }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============================================================
+   宗门志：七席空悬 —— 静态数据（宗门、弟子、事件、建筑、政策）
+   纯数据 + 事件脚本，无 DOM 依赖
+   ============================================================ */
+var DATA = {};
+
+/* ---------- 境界 ---------- */
+DATA.REALMS = ['炼气', '筑基', '金丹', '元婴'];
+DATA.CN_NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+DATA.levelText = function (lv) {
+  if (lv <= 9) return '炼气' + DATA.CN_NUM[lv - 1] + '层';
+  if (lv === 10) return '筑基初期';
+  if (lv === 11) return '筑基中期';
+  if (lv === 12) return '筑基后期';
+  if (lv === 13) return '金丹初期';
+  if (lv === 14) return '金丹中期';
+  if (lv === 15) return '金丹后期';
+  return '元婴（未启）';
+};
+
+DATA.levelNeed = function (lv) {
+  var t = [0, 30, 38, 46, 56, 66, 78, 90, 104, 120, 170, 240, 320, 440, 580, 720];
+  return t[lv] || 800;
+};
+
+/* ---------- 资质 ---------- */
+DATA.APT = [
+  { v: 1, name: '凡品', desc: '灵气入体如滴水穿石，慢，但未必无用。' },
+  { v: 2, name: '良品', desc: '寻常好苗子，肯下苦功便有出路。' },
+  { v: 3, name: '上品', desc: '百里挑一，宗门可托付一峰之地。' },
+  { v: 4, name: '极品', desc: '万里无一，养得活就是一代支柱。' },
+  { v: 5, name: '天纵', desc: '生而知之，天生带着帝气。' }
+];
+
+/* ---------- 性格 ---------- */
+DATA.PERS = ['沉稳', '孤傲', '赤诚', '圆滑', '寡言', '刚烈', '狡黠', '温厚', '偏执', '疏狂'];
+DATA.PERS_DESC = {
+  沉稳: '不多话，做事有章法。', 孤傲: '看不起人，也看不起自己以外的一切。',
+  赤诚: '认死理，认了谁就跟到底。', 圆滑: '会说话，也会看风向。',
+  寡言: '一棍子打不出三个字。', 刚烈: '宁折不弯，容易惹祸。',
+  狡黠: '脑子活，心思也活。', 温厚: '待人软，撑不起杀伐。',
+  偏执: '认准的事九头牛拉不回。', 疏狂: '散漫，不受拘束。'
+};
+
+/* ---------- 天赋 ---------- */
+DATA.TALENTS = [
+  { id: 'farm', name: '灵田亲和', desc: '灵田耕作收益 +40%', tag: 'farmMul' },
+  { id: 'herb', name: '辨草', desc: '采药收益 +40%', tag: 'herbMul' },
+  { id: 'sword', name: '剑骨', desc: '剑道修炼 +25%，战力更高', tag: 'sword' },
+  { id: 'dan', name: '丹心', desc: '丹道修炼 +25%，炼丹更稳', tag: 'dan' },
+  { id: 'array', name: '阵眼', desc: '阵法建设效率 +50%', tag: 'array' },
+  { id: 'beast', name: '兽语', desc: '与兽类打交道极有天赋', tag: 'beast' },
+  { id: 'memory', name: '过目不忘', desc: '功法残卷领悟 +50%', tag: 'memory' },
+  { id: 'iron', name: '铁打身骨', desc: '疲劳累积 -30%，受伤概率降低', tag: 'iron' },
+  { id: 'quiet', name: '静气', desc: '心性天然稳固，不易心魔', tag: 'quiet' },
+  { id: 'kill', name: '杀性', desc: '战力 +30%，心性易下滑', tag: 'kill' },
+  { id: 'merchant', name: '算盘手', desc: '通商与交易收益 +30%', tag: 'merchant' },
+  { id: 'heal', name: '回春手', desc: '同门疗伤更快', tag: 'heal' }
+];
+
+DATA.HIDDEN = [
+  { id: 'revenge', name: '旧仇', desc: '身上背着灭门之仇，仇家仍在寻他。' },
+  { id: 'spy', name: '探子', desc: '他记得太多路，也记得太多门。' },
+  { id: 'demon', name: '心魔', desc: '夜深人静时，他总在自言自语。' },
+  { id: 'blood', name: '帝血遗脉', desc: '血脉深处有一缕不属于凡人的气息。' },
+  { id: 'curse', name: '天煞孤星', desc: '亲近他的人，命都不长。' },
+  { id: 'past', name: '前世因果', desc: '他看某些古籍时，会先一步念出下文。' }
+];
+
+/* ---------- 出身 ---------- */
+DATA.ORIGINS = ['散修', '灾童', '破败宗门遗孤', '流民', '游方丹师', '江湖游侠', '商队护卫', '隐世传人'];
+
+/* ---------- 姓名 ---------- */
+DATA.SURNAME = '赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜谢邹喻柏章云苏潘葛范彭鲁韦马苗方俞任袁柳鲍史唐费廉岑薛雷贺倪汤滕罗毕郝安常于傅齐康伍余元顾孟平黄穆萧尹'.split('');
+DATA.GIVEN_M = ['清风', '归尘', '守拙', '无咎', '寒山', '松眠', '砚舟', '长川', '铁衣', '奉先', '洗剑', '照野', '不疑', '云阶', '秋声', '南阳', '问津', '执中', '听雪', '定远', '子安', '观澜', '步虚', '拾薪', '载道'];
+DATA.GIVEN_F = ['疏影', '青黛', '素问', '晚棠', '阿蘅', '月临', '雪衣', '拂尘', '芍君', '澹娘', '玉微', '不语', '拾星', '杳然', '秋瓷', '南枝', '照水', '风眠', '寒枝', '听雨'];
+
+/* ---------- 岗位 ---------- */
+DATA.JOBS = [
+  { id: 'cultivate', name: '闭关修炼', desc: '修炼进度大增，疲劳缓增', fatigue: 2 },
+  { id: 'farm', name: '灵田耕作', desc: '产出灵米，最耗体力', fatigue: 5 },
+  { id: 'herb', name: '采药', desc: '产出草药，有跌伤风险', fatigue: 4 },
+  { id: 'patrol', name: '巡山警戒', desc: '提升护山防御，减少偷袭', fatigue: 3 },
+  { id: 'mission', name: '外出任务', desc: '带回灵石、声望与线索，风险最高', fatigue: 7 },
+  { id: 'build', name: '协助建设', desc: '产出木材矿石，并降低下次修建耗费', fatigue: 5 },
+  { id: 'rest', name: '休养疗伤', desc: '消除疲劳、恢复伤势', fatigue: -22 }
+];
+
+/* ---------- 政策 ---------- */
+DATA.POLICIES = [
+  { id: 'rest', name: '休养生息', desc: '灵米产出 +25%，宗门稳定提升；修炼与军备进度放缓（-20%）。' },
+  { id: 'cultivate', name: '聚灵兴修', desc: '弟子修炼速度 +35%；每月额外消耗灵石 12。' },
+  { id: 'recruit', name: '广收门徒', desc: '投奔者变多、资质略升；粮食与居所压力上涨，供养不足会掉忠诚。' },
+  { id: 'alchemy', name: '丹火兴宗', desc: '草药与丹药交易收益 +50%；草药消耗加快（-30% 存量增速）。' },
+  { id: 'fortify', name: '坚壁清野', desc: '护山防御 +30%，不易被偷袭；外出探索与任务收益 -25%。' },
+  { id: 'hide', name: '藏拙守静', desc: '其他宗门关注度下降；机缘与帝迹线索发现率 -40%。' }
+];
+
+/* ---------- 建筑 ---------- */
+DATA.BUILDINGS = [
+  {
+    id: 'main', name: '主殿', desc: '决定核心弟子编制上限。', max: 3,
+    cap: [0, 6, 10, 16],
+    cost: [{}, { lingshi: 45, mucai: 30, kuangshi: 10 }, { lingshi: 100, mucai: 60, kuangshi: 35 }]
+  },
+  {
+    id: 'field', name: '灵田', desc: '产出灵米，决定供养上限。', max: 5,
+    yield: [0, 4, 7, 11, 15, 20],
+    cost: [{}, { lingshi: 28, mucai: 22 }, { lingshi: 60, mucai: 45, kuangshi: 10 }, { lingshi: 110, mucai: 70, kuangshi: 25 }, { lingshi: 180, mucai: 110, kuangshi: 50 }]
+  },
+  {
+    id: 'house', name: '居所', desc: '弟子容纳上限。', max: 3,
+    cap: [0, 6, 10, 16],
+    cost: [{}, { lingshi: 22, mucai: 28 }, { lingshi: 55, mucai: 55, kuangshi: 10 }]
+  },
+  {
+    id: 'array', name: '聚灵阵', desc: '提升宗门内修炼速度，同时是护山阵法根基。', max: 5,
+    mul: [0, 1.0, 1.2, 1.4, 1.62, 1.88],
+    cost: [{}, { lingshi: 55, kuangshi: 22 }, { lingshi: 105, kuangshi: 55 }, { lingshi: 170, kuangshi: 90 }, { lingshi: 250, kuangshi: 140 }]
+  },
+  {
+    id: 'train', name: '练功房', desc: '战斗训练效率与弟子战力加成。', max: 5,
+    mul: [0, 1.0, 1.15, 1.3, 1.45, 1.6],
+    cost: [{}, { lingshi: 25, mucai: 20 }, { lingshi: 60, mucai: 40, kuangshi: 12 }, { lingshi: 120, mucai: 70, kuangshi: 30 }, { lingshi: 190, mucai: 110, kuangshi: 55 }]
+  },
+  {
+    id: 'hall', name: '任务堂', desc: '外出探索、接取任务、探查情报能力。', max: 5,
+    mul: [0, 1.0, 1.2, 1.4, 1.6, 1.85],
+    cost: [{}, { lingshi: 32, mucai: 16 }, { lingshi: 70, mucai: 36, kuangshi: 10 }, { lingshi: 130, mucai: 60, kuangshi: 28 }, { lingshi: 200, mucai: 100, kuangshi: 50 }]
+  }
+];
+
+/* ---------- 十五宗 ---------- */
+DATA.SECTS = [
+  /* 完整交互 */
+  {
+    id: 'xuanjian', name: '玄剑门', tier: 2, path: '剑', power: 78,
+    stance: '好战、扩张', goal: '以剑立名，吞并邻近中小宗门', leader: '门主 · 卫长庚',
+    desc: '三十六峰剑冢，弟子人人佩剑。信奉“剑不出鞘则已，出鞘必见血”。对名声极度敏感，一句轻慢便要派人上门比剑。',
+    traits: ['好战', '重名声', '扩张']
+  },
+  {
+    id: 'danxia', name: '丹霞谷', tier: 2, path: '丹', power: 66,
+    stance: '重利、擅交易', goal: '垄断西南丹道，囤积灵药', leader: '谷主 · 商无涯',
+    desc: '谷中终年药香。什么都卖，什么都不白给。与你交好时会笑着赊账，翻脸时会拿出一叠你签过的字据。',
+    traits: ['逐利', '善交易', '记仇']
+  },
+  {
+    id: 'wanshou', name: '万兽山庄', tier: 2, path: '兽', power: 70,
+    stance: '固守山林、领地意识极强', goal: '守住祖山，不许外人踏入半步', leader: '庄主 · 赫连蛮',
+    desc: '山庄外围尽是驯化的妖兽，见生人便围。他们不主动扩张，但谁踩进山里，谁就别想全须全尾地下山。',
+    traits: ['守土', '排外', '护短']
+  },
+  {
+    id: 'heifeng', name: '黑风教', tier: 2, path: '冥', power: 58,
+    stance: '邪修、偷袭暗算', goal: '以小博大，靠情报与刺杀蚕食弱宗', leader: '教主 · 阴九',
+    desc: '从不正面开战。你最信任的那个弟子、你以为最安全的那口井、你签下的每一纸盟约，他们都可能动过手。',
+    traits: ['不守约', '善偷袭', '情报网']
+  },
+  /* 简化势力 */
+  { id: 'zhenzong', name: '阵宗', tier: 1, path: '阵', power: 60, stance: '中立自守', goal: '守护古阵遗迹', leader: '（传闻）', desc: '据说山门本身就是一座活阵，走错一步便困死其中。', traits: ['守成'] },
+  { id: 'fuzong', name: '符宗', tier: 1, path: '符', power: 52, stance: '游走各方', goal: '垄断传讯与符箓买卖', leader: '（传闻）', desc: '天下消息，一半从他们手里过。', traits: ['情报流通'] },
+  { id: 'yizong', name: '医宗', tier: 1, path: '医', power: 55, stance: '声望极高、不扩张', goal: '行医济世，不问宗门之争', leader: '（传闻）', desc: '医宗弟子路过战场，双方都会停手。', traits: ['声望', '中立'] },
+  { id: 'qizong', name: '器宗', tier: 1, path: '器', power: 62, stance: '资源型', goal: '把持法器与灵矿定价', leader: '（传闻）', desc: '一柄好剑，能换半座山林。', traits: ['资源'] },
+  { id: 'shuiyun', name: '水云宗', tier: 1, path: '水', power: 64, stance: '保守', goal: '守住水脉与湖泽', leader: '（传闻）', desc: '不争天下，只争水。', traits: ['保守'] },
+  { id: 'lieyang', name: '烈阳门', tier: 1, path: '火', power: 68, stance: '争夺名望', goal: '以刚猛功法压服四方', leader: '（传闻）', desc: '门中弟子一律赤衣，走到哪里都像在挑衅。', traits: ['刚烈', '好名'] },
+  /* 背景小宗 */
+  { id: 'qingmu', name: '青木门', tier: 0, path: '木', power: 20, stance: '亲善求存', goal: '种药换粮，安稳过日子', leader: '门主 · 陶青', desc: '就在隔壁山坳，种药为生，见谁都笑。你缺粮时第一个想起来的就是他们。', traits: ['资源型', '友善'] },
+  { id: 'shiyue', name: '石岳宗', tier: 0, path: '体', power: 24, stance: '守山挖矿', goal: '守住矿脉', leader: '宗主 · 石敢', desc: '一群练体的莽夫，把山挖得像蜂窝。矿多，粮少。', traits: ['体修', '矿脉'] },
+  { id: 'youying', name: '幽影阁', tier: 0, path: '隐', power: 30, stance: '灰色中立', goal: '买卖消息，不问对错', leader: '阁主 · 无名', desc: '你不知道他们的山门在哪，但他们知道你的。', traits: ['情报', '中立'] },
+  { id: 'luoxia', name: '落霞派', tier: 0, path: '剑', power: 18, stance: '与青岚宗相邻', goal: '苟住，等一个机会', leader: '掌门 · 陆晚', desc: '山门与你只隔一道溪。同样破败，同样不甘。既是邻居，也是唯一可能拉你一把的人。', traits: ['邻近', '同病'] }
+];
+
+/* ---------- 初始传闻 ---------- */
+DATA.RUMORS = [
+  '有商队说，北边有人在挖一座古碑，挖到一半忽然封了山。',
+  '黑风教最近在收买行脚散修的名单。',
+  '丹霞谷的丹药又涨价了，一味止血散抵得上一亩灵田。',
+  '有人说玄剑门第七峰的剑意，最近乱了一整夜。',
+  '山林里出了异兽，万兽山庄把它赶回了山，却不肯说是何物。',
+  '王朝的巡使又要下来了，各家都在准备“干净的账”。',
+  '有人在雨夜看见一道剑光落进西边的山谷，第二日那谷里的鸟全死了。',
+  '灵药谷口的守阵松了，散修成群往里闯，回来的不到三成。'
+];
+
+/* ---------- 月报杂响 ---------- */
+DATA.FLAVOR = [
+  '山风从后山吹过来，灵田里的青苗伏了一片。',
+  '厨房的灶火比上月旺些，弟子们脸色也好看了一点。',
+  '有人在练功房外的石阶上站了一夜，说是想通了一式。',
+  '巡山的弟子换了一双新草鞋，旧的那双已经露底。',
+  '山门外有野狗在叫，叫了很久，后来不叫了。',
+  '雨下了三天，聚灵阵的灵石耗得比平时快。',
+  '后山的药圃里长出了一种没见过的草，叶背上带着银线。',
+  '有弟子半夜在井边说话，问他，他说没有。'
+];
+
+/* ---------- 事件 ---------- */
+DATA.EVENTS = [];
+
+DATA.EVENTS.push({
+  id: 'harvest_bad', title: '灵田歉收', weight: 5, minMonth: 2, once: false,
+  text: '连月阴雨，灵田里的灵米烂了两畦。管田的弟子跪在阶前，说今年的收成怕是撑不到入冬。',
+  opts: [
+    {
+      label: '花灵石补种', hint: '灵石 -18，灵米回补',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 18)) return '库房翻遍了，凑不出十八灵石。你只能看着那两畦烂在地里。';
+        api.res('lingmi', 10);
+        return '你差人去丹霞谷买了灵种，又请农事老手连夜补种。损失压下去大半，弟子看着你的眼神也踏实了些。';
+      }
+    },
+    {
+      label: '节衣缩食', hint: '灵米 -8，心情下降',
+      run: function (s, api) {
+        api.res('lingmi', -8);
+        api.mood(-6);
+        return '你把三餐改成两餐，宗主与弟子同食。没人抱怨，但夜里练功房的人少了。';
+      }
+    },
+    {
+      label: '向青木门借粮', hint: '关系 +，欠下人情',
+      run: function (s, api) {
+        api.rel('qingmu', 12);
+        api.res('lingmi', 9);
+        api.tag('owed_qingmu');
+        return '陶青亲自挑了两担灵米上山，笑着说“都是邻居”。你知道这句话以后要还。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'beast_tide', title: '兽潮', weight: 4, minMonth: 4,
+  text: '后山夜里有兽群踏过，巡山弟子说看见山脊上一排绿眼睛。若是冲进灵田，一季就白种了。',
+  opts: [
+    {
+      label: '亲率弟子守夜', hint: '看护山防御判定',
+      run: function (s, api) {
+        var guard = api.guard();
+        if (guard >= 6) {
+          api.res('caoyao', 4); api.res('shengwang', 1);
+          return '弟子们在田埂上守了三夜，火把连成一条线。兽群在坡上转了两圈，退了。药圃里捡回几株被踩坏的好药。';
+        }
+        api.res('lingmi', -6); api.mood(-8);
+        return '守不住。兽群冲进田里，踩坏了半季的苗。有个弟子被撞断了肋骨，抬回来时还在说“对不住”。';
+      }
+    },
+    {
+      label: '闭门避让', hint: '弟子安全，灵田受损',
+      run: function (s, api) {
+        api.res('lingmi', -9); api.res('shengwang', -1);
+        return '你下令封山，所有人退回院墙内。天亮时灵田像被犁过一遍。山下村子的人说，青岚宗的门关得比谁都快。';
+      }
+    },
+    {
+      label: '请万兽山庄出手', hint: '关系 +，欠人情',
+      run: function (s, api) {
+        api.rel('wanshou', 10); api.tag('owed_wanshou');
+        return '你派弟子带着两只腌好的山猪上山。赫连蛮只看了一眼，扔下一句“我的山，我的兽”，第二日兽群便散了。这份人情，日后他要什么，你得掂量。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'provoke', title: '邻宗挑衅', weight: 4, minMonth: 3,
+  text: '落霞派的两个弟子在你山门外立了块木牌，上写“青岚无人”。写完还站着不走，等你出门。',
+  opts: [
+    {
+      label: '忍了', hint: '声望 -2，结怨轻微',
+      run: function (s, api) {
+        api.res('shengwang', -2);
+        return '你让人把木牌收了，没吭声。第二日山下就传开了：青岚宗连块牌子都不敢扔回去。';
+      }
+    },
+    {
+      label: '派弟子回敬', hint: '摩擦，有负伤风险',
+      run: function (s, api) {
+        var best = api.strongest();
+        if (!best) return '你环顾四周，竟没有一个能拿得出手的弟子。';
+        if (api.rnd() < 0.6) {
+          api.res('shengwang', 3); api.rel('luoxia', -8);
+          return best.name + '一人一剑下山，把木牌劈成两半，插回他们山门前。落霞派闭了山门，三日没动静。山下人开始改口了。';
+        }
+        api.res('shengwang', 1); api.rel('luoxia', -12);
+        api.wound(best, 12);
+        return best.name + '去了，也劈了牌子，但回来时左臂缠着布，血一路滴到阶前。赢是赢了，不好看。';
+      }
+    },
+    {
+      label: '送一份礼，化开', hint: '灵石 -15，关系 +',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 15)) return '你想送礼，翻遍库房只有几块碎灵石，送出去反而丢人。';
+        api.rel('luoxia', 14);
+        return '你备了两坛酒、一封灵石，请陆晚过溪喝酒。她来时带着笑，走时把那块木牌也带走了。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'rumor_clue', title: '秘闻：残碑下落', weight: 4, minMonth: 5,
+  text: '一个喝醉的行脚散修在任务堂赖着不走，反复念叨：“西边沟里那块石头，有字，字会动。”',
+  opts: [
+    {
+      label: '花钱买这条消息', hint: '灵石 -14，得帝统线索',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 14)) return '你摸遍袖袋，掏不出他要的数。他把酒碗一推，睡了过去。';
+        api.clue(api.pick(['sword', 'dan', 'array', 'hidden']), 1);
+        api.tag('heard_stele');
+        return '他收了灵石，忽然清醒了七分，在桌上用酒画出沟口的样子，末了说：“那字认不得，可看了会心慌。”';
+      }
+    },
+    {
+      label: '当他醉话', hint: '无耗，错过机缘',
+      run: function (s, api) {
+        return '你让人把他扶去柴房睡了。第二天人走了，桌上留了个空碗。这事后来你偶尔会想起来。';
+      }
+    },
+    {
+      label: '派任务堂去查', hint: '任务堂等级判定',
+      run: function (s, api) {
+        if (s.buildings.hall >= 2 && api.rnd() < 0.55) {
+          api.clue(api.pick(['sword', 'dan', 'array', 'hidden']), 2);
+          return '任务堂的人循着沟口摸了三天，在一处塌方的崖下找到半块石碑。碑文残得厉害，但“剑”字那一撇，写得像活的。';
+        }
+        api.res('lingshi', -6);
+        return '查了半个月，只找回一堆无用碎石和一句“确有此类传闻”。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'bully_help', title: '黑风教勒索', weight: 4, minMonth: 3,
+  text: '山下柳溪村的里正跪在阶前，说黑风教的人每月来收“香火钱”，交不出就烧房。今年他们要把村里的两个孩子带走。',
+  opts: [
+    {
+      label: '出手护村', hint: '得罪黑风教，得民心',
+      run: function (s, api) {
+        api.rel('heifeng', -14); api.res('shengwang', 4);
+        api.tag('saved_village');
+        var best = api.strongest();
+        if (best && api.rnd() < 0.45) api.wound(best, 10);
+        api.res('lingmi', 6);
+        return '你派弟子连夜下山，把两个孩子领回山上住了一月。黑风教的人在山道口站了很久，最后走了。此后柳溪村每年秋收，都先送一担米上来。';
+      }
+    },
+    {
+      label: '不出头，只送粮', hint: '灵石 -10，声望微涨',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 10)) return '你想给点粮，可库里连种子粮都紧。里正磕了个头，走了。';
+        api.res('shengwang', 1);
+        return '你送了两袋灵米，没派人去。里正走的时候回头看了一眼山门，那一眼你看懂了。';
+      }
+    },
+    {
+      label: '装作不知', hint: '声望 -3，心性隐患',
+      run: function (s, api) {
+        api.res('shengwang', -3); api.mood(-5);
+        api.tag('ignored_village');
+        return '你关了山门。第三日山下起了烟。弟子们谁也不提这事，只是练功房里的话少了很多。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'spy', title: '行迹可疑的投奔者', weight: 3, minMonth: 4,
+  when: function (s) { return s.candidates.length > 0; },
+  text: '这一批投奔的人里，有一个太安静了。他不问吃住，不问月例，只问了一句：山门几时换岗。',
+  opts: [
+    {
+      label: '当众观察他', hint: '消耗一次观察机会',
+      run: function (s, api) {
+        var c = s.candidates[0];
+        if (!c) return '人已经走了。';
+        c.observe = (c.observe || 0) + 1;
+        if (c.hidden && c.hidden.id === 'spy') {
+          c.exposed = true;
+          return '你故意把两份假的路引图放在案上，一份东、一份西。夜里，他去了西边。第二日你什么都没说，只让人把他的行李收了。';
+        }
+        return '你让他去劝两个争执的杂役。他没劝，只是站在旁边看，看到其中一个先低头，才开口。这个人，会用人。';
+      }
+    },
+    {
+      label: '照收不误', hint: '收下，风险自担',
+      run: function (s, api) {
+        api.log('你把可疑之人收进宗门，却未加查验。', 'sect');
+        api.tag('took_suspect');
+        return '你收了他。他做事极勤，勤得不像一个散修。';
+      }
+    },
+    {
+      label: '寻个由头打发', hint: '稳妥，少一人手',
+      run: function (s, api) {
+        api.removeCandidate(0);
+        return '你让管事给了他三块灵石，说山门太小，容不下。他接了灵石，笑了一下，那个笑让你后颈发凉。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'disaster_kid', title: '逃难的孩童', weight: 3, minMonth: 2,
+  text: '山门外站着七八个孩子，衣裳都是灰的。最大的那个把最小的护在身后，说他们会挑水、会砍柴、会认药。',
+  opts: [
+    {
+      label: '全部收容', hint: '杂役 +，粮食吃紧',
+      run: function (s, api) {
+        api.servants(4); api.res('shengwang', 2); api.tag('took_orphans');
+        api.mood(4);
+        return '你让厨房多煮了两锅粥。孩子们挤在柴房里睡，天亮时把院子扫得干干净净。弟子们路过都放轻了脚步。';
+      }
+    },
+    {
+      label: '只收两个', hint: '杂役 +2',
+      run: function (s, api) {
+        api.servants(2);
+        return '你挑了看起来最壮的两个。剩下的在门外站了很久，走的时候没人哭。';
+      }
+    },
+    {
+      label: '给粮遣散', hint: '灵米 -6',
+      run: function (s, api) {
+        api.res('lingmi', -6);
+        return '你给每个孩子装了半袋米，指了去镇上的路。他们说谢谢，声音很齐。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'merchant', title: '行商车队', weight: 4, minMonth: 3,
+  text: '一队丹霞谷的商车在山下歇脚，管事的上山递了帖子，说愿意长期来往，只是要一个“安稳的落脚处”。',
+  opts: [
+    {
+      label: '签下常年通商', hint: '每月灵石收入 +',
+      run: function (s, api) {
+        api.rel('danxia', 8);
+        api.trade('danxia');
+        return '你在帖子上按了指印。从此每月有一队车上来，卸下药材与布匹，带走灵米和矿石。抽成不多，但月月都有。';
+      }
+    },
+    {
+      label: '只做这一趟', hint: '灵石 +，关系不变',
+      run: function (s, api) {
+        api.res('lingshi', 22); api.res('caoyao', 5);
+        return '一趟买卖，现钱落袋。管事的临走时说：“下次路过，还望山门开着。”';
+      }
+    },
+    {
+      label: '不与他们来往', hint: '保持干净',
+      run: function (s, api) {
+        api.res('shengwang', 1);
+        return '你婉拒了。丹霞谷的车队在暮色里走远，车辙压过的地方，草要过很久才长回来。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'heart_demon', title: '心魔夜起', weight: 3, minMonth: 6,
+  when: function (s) { return s.disciples.some(function (d) { return d.role !== '宗主' && d.xin < 55; }); },
+  text: '夜里练功房传来打砸声。一个弟子把蒲团撕了，说自己看见“有人在墙里看”。守夜的弟子不敢靠近。',
+  opts: [
+    {
+      label: '亲自坐到他身边', hint: '心性 +，自身疲劳',
+      run: function (s, api) {
+        var d = api.worstXin();
+        if (d) { d.xin = Math.min(100, d.xin + 10); d.mood += 10; }
+        return '你在练功房坐到天亮，一句话没说。天亮时他终于抬头，说“师父，我好像看见了”。你说“看见了就说出来”。他哭了一场。';
+      }
+    },
+    {
+      label: '关起来静养', hint: '安全，忠诚 -',
+      run: function (s, api) {
+        var d = api.worstXin();
+        if (d) { d.loyalty -= 8; d.health -= 5; }
+        api.res('shengwang', -1);
+        return '你让人把他锁进后山石屋，每日送饭。三日后他安静了，看你的眼神也变了。';
+      }
+    },
+    {
+      label: '请医宗的人看看', hint: '灵石 -25，根治',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 25)) return '医宗的人不肯空手来。你只能让人把他关起来。';
+        var d = api.worstXin();
+        if (d) { d.xin = Math.min(100, d.xin + 16); d.health = Math.min(100, d.health + 10); }
+        api.rel('yizong', 6);
+        return '医宗的老大夫背着手看了半个时辰，只说一句“心里有东西没放下”，留了三丸药。药吃下去，人清醒了。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'leave_sect', title: '有人要走', weight: 3, minMonth: 4,
+  when: function (s) { return s.disciples.some(function (d) { return d.role !== '宗主' && d.loyalty < 26; }); },
+  text: '天没亮，一个弟子背着包袱站在山门内，等你开门。他说不是宗门不好，是自己待不住。',
+  opts: [
+    {
+      label: '放他走', hint: '损失一人，留下人情',
+      run: function (s, api) {
+        var d = api.lowestLoyalty();
+        if (!d) return '门外已经没人了。';
+        api.leave(d.id);
+        return '你开了门，给他一袋干粮。他跪下磕了三个头，说“日后不害青岚”。你信了一半。';
+      }
+    },
+    {
+      label: '留他，许以重诺', hint: '灵石 -20，忠诚 +',
+      run: function (s, api) {
+        var d = api.lowestLoyalty();
+        if (!d) return '门外已经没人了。';
+        if (!api.pay('lingshi', 20)) return '你许下重诺，可库房空着。他听完，包袱背得更紧了。';
+        d.loyalty += 22; d.mood += 20;
+        return '你把库房里最后一笔灵石推到他面前，说“再等一年”。他盯着看了很久，把包袱放下了。你知道这笔灵石买的是什么。';
+      }
+    },
+    {
+      label: '让他走，但收回宗门之物', hint: '声望 -，忠诚崩',
+      run: function (s, api) {
+        var d = api.lowestLoyalty();
+        if (!d) return '门外已经没人了。';
+        api.leave(d.id);
+        api.res('shengwang', -2);
+        api.tag('harsh_master');
+        return '你让人搜了他的包袱，把宗门的剑留下。他没争，走时把鞋也脱在门口。这件事传出去，来投奔的人少了一成。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'spirit_vein', title: '山中灵脉', weight: 3, minMonth: 5,
+  text: '采药的弟子在后山裂谷里发现一条细灵脉，灵石气息浓郁。可这条谷，正好压在你与石岳宗画的山界上。',
+  opts: [
+    {
+      label: '立刻占住', hint: '灵石收入 +，与石岳宗结怨',
+      run: function (s, api) {
+        api.rel('shiyue', -18); api.tag('vein_dispute');
+        api.vein();
+        return '你连夜派人上山立桩、布小阵。石岳宗第三日就来了人，站在界石外看了半天，说“这笔账记下了”。';
+      }
+    },
+    {
+      label: '与石岳宗共采', hint: '关系 +，收益减半',
+      run: function (s, api) {
+        api.rel('shiyue', 14);
+        api.vein(0.5);
+        return '你请石敢下山喝酒，两家各出一半人手。他喝酒时把碗砸了，说“青岚宗还算讲理”。收益薄，但这条界稳了。';
+      }
+    },
+    {
+      label: '暂时封起来', hint: '保密，等待时机',
+      run: function (s, api) {
+        api.tag('vein_hidden');
+        return '你让人把裂谷填了土，只留一条仅容一人的缝。这条脉你没有动，但你也记住了它的位置。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'ally_call', title: '盟友求援', weight: 3, minMonth: 8,
+  when: function (s) { return Object.keys(s.allies).length > 0; },
+  text: '一封带血的信送到案上。你的盟友被邻宗压境，求你出兵。信末写着一句：“当日之盟，尚在否？”',
+  opts: [
+    {
+      label: '出兵', hint: '战力判定，可能伤亡',
+      run: function (s, api) {
+        var p = api.power();
+        if (p > 45 && api.rnd() < 0.6) {
+          api.res('shengwang', 8); api.tag('kept_oath');
+          return '你带人去了。对面看见旗号就退了半里。盟友在你面前跪下，说这条命是青岚宗的。';
+        }
+        api.res('shengwang', 4); api.wound(api.strongest(), 18);
+        api.tag('kept_oath');
+        return '你去了，打得很苦。人是保住了，可抬回来两个，一个断了腿。';
+      }
+    },
+    {
+      label: '推说山门有恙', hint: '背约，声望 -',
+      run: function (s, api) {
+        api.res('shengwang', -6); api.tag('broke_oath');
+        api.breakAlly();
+        return '你回了信，说山中不稳，无法出兵。信送出去后，盟约上的名字被人从册子里划掉了。天下人记住了这一笔。';
+      }
+    },
+    {
+      label: '送粮送药，不出人', hint: '灵石 -，关系微损',
+      run: function (s, api) {
+        api.res('caoyao', -8); api.res('lingshi', -12);
+        api.res('shengwang', 1);
+        return '你送去了三十石粮、两车药，没有出兵。盟友收了，回信只有两个字：“知道了。”';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'stele', title: '帝迹残碑', weight: 3, minMonth: 7,
+  text: '弟子在溪底挖出一块半人高的黑石，石上有字，字迹在夜里会发微光。抬回山门的路上，三个人都说心口发闷。',
+  opts: [
+    {
+      label: '秘藏起来，慢慢参研', hint: '线索 +，不惊动外界',
+      run: function (s, api) {
+        api.clue('hidden', 2);
+        api.tag('hid_stele');
+        return '你把黑石锁进主殿后室，只留两个信得过的弟子轮流守着。夜深时，石上的字会自己挪动一格。';
+      }
+    },
+    {
+      label: '公开，借此扬名', hint: '声望 +，引来窥伺',
+      run: function (s, api) {
+        api.res('shengwang', 7);
+        api.clue('sword', 1);
+        api.tag('public_stele');
+        ['xuanjian', 'heifeng', 'lieyang'].forEach(function (id) { api.rel(id, -8); });
+        return '你把它立在主殿前，任人来看。半月之内，来了七拨人。走的时候，每一拨都在山门外多站了一会儿。';
+      }
+    },
+    {
+      label: '砸碎，断了念想', hint: '声望 +2，线索尽失',
+      run: function (s, api) {
+        api.res('shengwang', 2);
+        api.mood(-10);
+        api.tag('broke_stele');
+        return '你亲手砸了它。碎石落地时，所有人都听见一声很轻的响，像什么东西在很远的地方叹了气。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'raid', title: '山门夜袭', weight: 3, minMonth: 6,
+  text: '三更，犬吠。巡山弟子回报：西侧墙外有十几个黑影，正在摸阵眼的方位。',
+  opts: [
+    {
+      label: '启动护山阵', hint: '看阵法等级',
+      run: function (s, api) {
+        if (s.buildings.array >= 2) {
+          api.res('shengwang', 3);
+          return '阵起，雾气漫上墙头。黑影在雾里转了两圈，扔下两具尸首退了。你把尸首挂在界石上，三日没人敢来。';
+        }
+        api.res('lingshi', -18); api.res('caoyao', -6); api.mood(-8);
+        return '阵太薄。他们破了西墙，抢走库房里的灵石和药，还伤了一个守夜弟子。天亮时墙上留着一行炭字：欠着的，慢慢还。';
+      }
+    },
+    {
+      label: '带人从后门包抄', hint: '战力判定，风险高',
+      run: function (s, api) {
+        var best = api.strongest();
+        if (api.power() > 40 && api.rnd() < 0.5) {
+          api.res('shengwang', 5); api.res('lingshi', 10);
+          return '你带人从后山绕出，堵在他们退路上。对方没料到，丢下刀就跑。追回来两个活的，供出了黑风教。';
+        }
+        api.wound(best, 20); api.res('lingshi', -10);
+        return '包抄没成，反被围在溪边。' + (best ? best.name : '弟子') + '替你挡了一刀，肩胛骨裂了。';
+      }
+    },
+    {
+      label: '闭门不出，任他们拿', hint: '损失资源，保住人',
+      run: function (s, api) {
+        api.res('lingshi', -22); api.res('caoyao', -8); api.res('shengwang', -3);
+        return '你下令所有人退进内院。外面砸了很久，天亮时库房空了一半。没有人死。你把这条记在账上。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'tribute', title: '大宗索贡', weight: 3, minMonth: 9,
+  when: function (s) { return s.sects.find(function (x) { return x.id === 'xuanjian'; }).known >= 1; },
+  text: '玄剑门的使者站在阶下，姿态客气得不像话。他说门主念及邻里之情，愿以“庇护”换一份岁贡：每年三百灵石。',
+  opts: [
+    {
+      label: '认了，按年纳贡', hint: '每年灵石 -，暂时安全',
+      run: function (s, api) {
+        api.rel('xuanjian', 15);
+        api.tribute('xuanjian', 30);
+        api.tag('paid_tribute');
+        api.res('shengwang', -3);
+        return '你在契上按了印。使者收契时笑了一下，说“识时务”。弟子们都低着头，没人看你。';
+      }
+    },
+    {
+      label: '拒绝', hint: '声望 +，风险陡升',
+      run: function (s, api) {
+        api.rel('xuanjian', -22);
+        api.res('shengwang', 4);
+        api.tag('refused_tribute');
+        api.threat('xuanjian', 40);
+        return '你把契推回去，说青岚宗穷，纳不起。使者收起笑容，出门时在山门石阶上顿了一下靴子。';
+      }
+    },
+    {
+      label: '拖，先给一半', hint: '灵石 -15，缓和',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 15)) return '你连一半都拿不出。使者等了半日，空手走了。';
+        api.rel('xuanjian', 4);
+        return '你凑了一百五十，说余下的年尾补。使者不太满意，但收了。这半年你有了喘息。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'plague', title: '时疫', weight: 3, minMonth: 5,
+  text: '先是杂役，接着是两个弟子，夜里发热、咳嗽、说胡话。山下的村子也一样，已经死了人。',
+  opts: [
+    {
+      label: '封山，隔离病者', hint: '停止产出一月，控住疫情',
+      run: function (s, api) {
+        api.plague(1);
+        api.mood(-6);
+        return '你把东厢房腾出来做了病舍，除送药的人，谁也不许进。一个月里宗门像停了一样。疫情没再扩，但山下的哭声传了上来。';
+      }
+    },
+    {
+      label: '倾药救人', hint: '草药 -，声望 +',
+      run: function (s, api) {
+        api.res('caoyao', -12); api.res('shengwang', 4);
+        api.mood(6);
+        api.tag('cured_village');
+        return '你把库里的药全数拿出来，一半送下山。村人跪在田埂上磕头。药不够，但有药的地方，人就没死。';
+      }
+    },
+    {
+      label: '请医宗', hint: '灵石 -30，彻底解决',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 30)) return '你付不起诊金。医宗的人只在山下留了两张方子。';
+        api.rel('yizong', 12); api.res('shengwang', 5);
+        return '医宗来了三个弟子，在山门住了七日。临走时领头的说：“青岚宗还肯开门，难得。”';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'heaven_talent', title: '奇才叩门', weight: 2, minMonth: 6,
+  text: '一个十七八岁的少年独自上山，衣衫褴褛，站在阶下只说一句：“我想学剑。”他抬眼时，你觉得那双眼太亮了。',
+  opts: [
+    {
+      label: '当即收入门下', hint: '得奇才，忠诚未知',
+      run: function (s, api) {
+        api.addTalent();
+        return '你收了他。测灵那日，执事的手抖了一下，把玉盘放下，低声说“天纵”。这消息你压了三天，还是传了出去。';
+      }
+    },
+    {
+      label: '先观察三日', hint: '多一层判断',
+      run: function (s, api) {
+        api.addTalent(true);
+        return '你让他先在柴房住下，跟着杂役干活。三日里他砍了六担柴，一句怨言也没有。第四日你才让他上阶。';
+      }
+    },
+    {
+      label: '不敢收，送下山', hint: '稳妥，留下传闻',
+      run: function (s, api) {
+        api.res('shengwang', -1);
+        return '你给了他十块灵石和一封荐书。他没收，转身走了。三年后你在一份名单上看见了那个名字，那时他已经不叫这个名字了。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'dynasty_envoy', title: '王朝巡使', weight: 2, minMonth: 10,
+  text: '王朝的巡使带着两名书吏上山，说要“核一核十五宗的账”。他坐在主殿里，茶没喝一口，只翻册子。',
+  opts: [
+    {
+      label: '如实呈报', hint: '名分正，声望 +',
+      run: function (s, api) {
+        api.res('shengwang', 6); api.tag('clean_books');
+        return '你把账册全数搬出来，连欠青木门的两担米都写在上面。巡使看了很久，合上册子，说“难得”。临走留下一句话：名分这东西，关键时候能挡一次刀。';
+      }
+    },
+    {
+      label: '塞些好处', hint: '灵石 -20，换一句好话',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 20)) return '你摸出几块灵石，书吏看了一眼，没收。';
+        api.res('shengwang', 2); api.tag('bribed_envoy');
+        return '书吏收了，巡使装作没看见。册子上青岚宗那一页被写得体面了些，可你也知道，这本账从此有一处是假的。';
+      }
+    },
+    {
+      label: '推说山门简陋，谢客', hint: '声望 -2',
+      run: function (s, api) {
+        api.res('shengwang', -2);
+        return '你在阶前挡了驾。巡使没恼，只是把册子合上，说“记下了”。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'ancient_gate', title: '遗府入口现世', weight: 2, minMonth: 8,
+  when: function (s) { return !s.places.ancient; },
+  text: '山后塌方，露出一道石门，门上刻着云纹与看不懂的星图。门缝里有风出来，风是暖的。',
+  opts: [
+    {
+      label: '立刻封住，慢慢图之', hint: '解锁古修遗府',
+      run: function (s, api) {
+        api.unlock('ancient');
+        api.tag('found_ancient');
+        return '你让人用石板封了门，只留一处暗记。此后每逢月圆，门缝里的风会大一些。';
+      }
+    },
+    {
+      label: '召集弟子，即刻破门', hint: '可能得宝，也可能死人',
+      run: function (s, api) {
+        api.unlock('ancient');
+        var best = api.strongest();
+        if (api.power() > 30 && api.rnd() < 0.5) {
+          api.clue('array', 1); api.res('lingshi', 30);
+          return '门开了。里面是一间石室，壁上刻满阵图，案上放着一只空了半截的灵石匣。你们搬出来的东西，足够青岚宗富上一年。';
+        }
+        api.wound(best, 25); api.res('caoyao', -5);
+        return '门后有阵。第一个踏进去的弟子被弹了出来，撞在石壁上。阵图是真的，可惜你们看不懂。';
+      }
+    },
+    {
+      label: '报给阵宗换人情', hint: '关系 +，灵石 +',
+      run: function (s, api) {
+        api.rel('zhenzong', 18); api.res('lingshi', 18);
+        api.tag('gave_gate');
+        return '阵宗的人来了，看了门上的星图，当场给了你一笔“谢礼”。领头的说，这门的来历，比你们想的大得多。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'old_enemy', title: '旧仇上门', weight: 3, minMonth: 6,
+  when: function (s) {
+    return s.disciples.some(function (d) { return d.hidden && d.hidden.id === 'revenge'; });
+  },
+  text: '山下来了一队人，不言不动，只在界石上贴了一张纸：交人，或者交山。纸上画着一个年轻弟子的像。',
+  opts: [
+    {
+      label: '护住弟子，正面回绝', hint: '战力判定',
+      run: function (s, api) {
+        if (api.power() > 45) {
+          api.res('shengwang', 6); api.tag('protected_disciple');
+          return '你把人叫到主殿，当着全宗的面说“进了这道门就是青岚的人”。山下那队人等了七日，走了。那个弟子那晚在阶前坐到天明。';
+        }
+        api.res('shengwang', 3); api.wound(api.strongest(), 15);
+        api.tag('protected_disciple');
+        return '你回绝了。对方夜里动了手，伤了两个人，抢走一批药。但人还在山上。';
+      }
+    },
+    {
+      label: '交人换平安', hint: '平安，心性崩坏',
+      run: function (s, api) {
+        api.res('shengwang', -8); api.mood(-15);
+        api.tag('sold_disciple');
+        api.removeHidden('revenge');
+        return '你把人交了出去。他走的时候没回头，也没求。全宗一个月没人说话。';
+      }
+    },
+    {
+      label: '给钱送走', hint: '灵石 -30',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 30)) return '你拿不出这个数。山下的人开始数日子。';
+        api.res('shengwang', -1);
+        return '你付了三十灵石，说是“赔罪”。对方收了钱，把纸撕了。你知道他们还会来。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'recommend', title: '弟子引荐', weight: 3, minMonth: 5,
+  when: function (s) { return s.disciples.length >= 2 && s.candidates.length < 2; },
+  text: '一个在外行走的弟子带回来一个人，说是旧识，愿入宗门。两人一路同行三月，说话时彼此都不设防。',
+  opts: [
+    {
+      label: '收下', hint: '忠诚较稳，可能附带旧事',
+      run: function (s, api) {
+        api.addCandidate('referral');
+        api.res('shengwang', 1);
+        return '你收下了。引荐的人家世清楚，说话也有分寸。只是他提过一句，原来的门派“散了”，散得不太体面。';
+      }
+    },
+    {
+      label: '先让他住客舍', hint: '观察',
+      run: function (s, api) {
+        api.addCandidate('referral');
+        return '你把他安置在客舍，每日供给。他住得安稳，早起会自己去扫院子。';
+      }
+    },
+    {
+      label: '婉拒', hint: '不给弟子难堪',
+      run: function (s, api) {
+        api.mood(-3);
+        return '你婉拒了，说山门太小。那弟子没说什么，此后外出的次数少了。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'bandit', title: '山道劫掠', weight: 3, minMonth: 3,
+  text: '任务堂回报：你的一支商队在山口被劫，货物被抢，人被打伤丢在路边。劫匪自称“黑风教外围”。',
+  opts: [
+    {
+      label: '追', hint: '战力判定',
+      run: function (s, api) {
+        if (api.power() > 35 && api.rnd() < 0.55) {
+          api.res('lingshi', 12); api.res('shengwang', 3);
+          return '追了三十里，在一处废窑把人堵住。货追回大半，还顺手打断了两个头目的腿。';
+        }
+        api.res('lingshi', -10); api.rel('heifeng', -10);
+        return '追进去是埋伏。人回来了，货没回来。';
+      }
+    },
+    {
+      label: '认倒霉，绕道走', hint: '灵石 -8',
+      run: function (s, api) {
+        api.res('lingshi', -8);
+        return '你把路线改了，绕远两日。劫匪见你不追，第二月又劫了别家。';
+      }
+    },
+    {
+      label: '找幽影阁买消息', hint: '灵石 -12，得情报',
+      run: function (s, api) {
+        if (!api.pay('lingshi', 12)) return '幽影阁不收空话。';
+        api.rel('youying', 10);
+        api.tag('know_bandit');
+        return '幽影阁给了一张图，标着劫匪的窝。图上还多了两个不该有的记号，是黑风教的暗语。你把它收进袖里。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'pill_gain', title: '丹成一炉', weight: 3, minMonth: 5,
+  when: function (s) { return s.disciples.some(function (d) { return d.path === '丹'; }) || s.res.caoyao > 40; },
+  text: '丹房的炉火三日没熄。管炉的弟子捧着三枚丹丸出来，手在抖，说是第一次没有炸炉。',
+  opts: [
+    {
+      label: '卖了换灵石', hint: '灵石 +',
+      run: function (s, api) {
+        api.res('lingshi', 26); api.res('shengwang', 1);
+        return '丹霞谷的商队当场收走，价钱出得比你想的高。管事临走时多看了一眼丹房。';
+      }
+    },
+    {
+      label: '留给弟子服用', hint: '弟子恢复与修炼',
+      run: function (s, api) {
+        api.healAll(12);
+        api.res('shengwang', 2);
+        return '你把三枚丹分给伤得最重的三个弟子。当夜练功房的灯亮到天明。';
+      }
+    },
+    {
+      label: '献给王朝巡使做礼', hint: '名分 +',
+      run: function (s, api) {
+        api.res('shengwang', 5); api.tag('gave_pill');
+        return '你把丹装进木匣，附了一封信，说是“山野粗物”。半月后回来的公文里，青岚宗前面多了两个字：可教。';
+      }
+    }
+  ]
+});
+
+DATA.EVENTS.push({
+  id: 'relic_sword', title: '断剑认主', weight: 2, minMonth: 7,
+  text: '库房角落里那柄不知何时收进来的断剑，今夜自己在响。负责清点的弟子说，剑身上有字在往下流。',
+  opts: [
+    {
+      label: '让剑道弟子试持', hint: '可能觉醒剑脉',
+      run: function (s, api) {
+        var d = api.pathDisciple('剑');
+        if (!d) { api.res('lingshi', 10); return '山上没有修剑的人。断剑响了半夜，天亮时安静了。你把它送去器宗，换了十块灵石。'; }
+        if (api.rnd() < 0.55) {
+          api.clue('sword', 2); d.prog += 40; d.talent = true;
+          api.tag('sword_awakened');
+          return d.name + '握住剑柄的一瞬，断剑上的字停了。他抬头时眼睛是灰的，说了一句谁也听不懂的话。此后他练剑，快得不讲道理。';
+        }
+        api.wound(d, 15);
+        return d.name + '刚碰到剑，整条手臂就麻了，剑掉在地上，字也不流了。他缓了半个月。';
+      }
+    },
+    {
+      label: '封起来，不动', hint: '安全',
+      run: function (s, api) {
+        api.tag('sealed_sword');
+        return '你用三层布把它裹了，锁进最里面的柜子。此后每逢雨夜，柜子里都有响动。';
+      }
+    },
+    {
+      label: '送给玄剑门', hint: '关系 +，避祸',
+      run: function (s, api) {
+        api.rel('xuanjian', 20); api.res('shengwang', 2);
+        api.tag('gave_sword');
+        return '你派人把断剑送上玄剑门。卫长庚亲自出迎，接了剑，回头对左右说：“这小宗门，懂事。”';
+      }
+    }
+  ]
+});
+
+/* ---------- 终章：帝碑初鸣 ---------- */
+DATA.EVENTS.push({
+  id: 'finale', title: '帝碑初鸣', weight: 0, minMonth: 120, once: true, scripted: true,
+  text: '第十年冬。天未亮，整座山都在震。后山那座封了十年的崖壁裂开一道缝，缝里透出光，光是青的。' +
+    '同一时刻，天下十五宗的山门都听见了一声钟——不是谁敲的，是天地自己响的。' +
+    '碑文只有四个字：七席空悬。' +
+    '你站在殿前，看着那道青光。十年的账，这一刻开始对。',
+  opts: [
+    {
+      label: '以宗门之名，争这一席', hint: '凭十年积累入场',
+      run: function (s, api) {
+        api.tag('claimed_seat');
+        s.finalChoice = 'claim';
+        return '你敲响了青岚宗那口旧钟。钟声哑，但传得很远。山下的村子亮了灯，弟子们在阶下列成两排。';
+      }
+    },
+    {
+      label: '先看清局势，再落子', hint: '保守，留后手',
+      run: function (s, api) {
+        api.tag('watched_seat');
+        s.finalChoice = 'watch';
+        return '你没有敲钟，只让人把山门关好、把阵眼换上新灵石。青光在崖上亮了整整一夜。你看了整整一夜。';
+      }
+    },
+    {
+      label: '此局太险，守住山门', hint: '放弃入场，保宗门',
+      run: function (s, api) {
+        api.tag('declined_seat');
+        s.finalChoice = 'decline';
+        return '你让人把那道裂缝重新封上。弟子们不明白，你只说了一句：“活着比什么都要紧。”';
+      }
+    }
+  ]
+});
+
+</script>
+<script>
+/* ============================================================
+   宗门志：七席空悬 —— 核心引擎
+   纯逻辑，无 DOM 依赖；可被浏览器与 node 共同加载
+   ============================================================ */
+var Core = (function () {
+  'use strict';
+
+  var D = DATA;
+  var APT_MUL = [0, 0.72, 1.0, 1.28, 1.55, 1.95];
+
+  /* ---------------- 随机 ---------------- */
+  function rnd(s) {
+    s.rngState = (s.rngState * 1103515245 + 12345) & 0x7fffffff;
+    return s.rngState / 0x7fffffff;
+  }
+  function ri(s, a, b) { return a + Math.floor(rnd(s) * (b - a + 1)); }
+  function chance(s, p) { return rnd(s) < p; }
+  function pick(s, arr) { return arr[Math.floor(rnd(s) * arr.length)]; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  /* ---------------- 姓名 ---------------- */
+  function genName(s, gender) {
+    var g = gender || (rnd(s) < 0.55 ? '男' : '女');
+    var given = g === '男' ? pick(s, D.GIVEN_M) : pick(s, D.GIVEN_F);
+    return pick(s, D.SURNAME) + given;
+  }
+
+  /* ---------------- 弟子 ---------------- */
+  function rollTalents(s, apt) {
+    var out = [];
+    var n = apt >= 4 ? 2 : (apt >= 3 ? 1 : (rnd(s) < 0.4 ? 1 : 0));
+    for (var i = 0; i < n; i++) {
+      var t = pick(s, D.TALENTS);
+      if (out.indexOf(t) < 0) out.push(t);
+    }
+    return out;
+  }
+
+  function rollHidden(s, risk) {
+    if (rnd(s) < (risk || 0.35)) return pick(s, D.HIDDEN);
+    return null;
+  }
+
+  function rollApt(s, mode) {
+    var r = rnd(s);
+    var bias = mode === 'talent' ? 0.55 : (mode === 'referral' ? 0.30 : (mode === 'hire' ? 0.55 : 0.42));
+    if (r < 0.04 + bias * 0.02) return 5;
+    if (r < 0.12 + bias * 0.14) return 4;
+    if (r < 0.42) return 3;
+    if (r < 0.80) return 2;
+    return 1;
+  }
+
+  function makeDisciple(s, o) {
+    o = o || {};
+    var apt = o.apt || rollApt(s, o.mode);
+    var gender = o.gender || (rnd(s) < 0.55 ? '男' : '女');
+    var d = {
+      id: 'd' + (s.nextId++),
+      name: o.name || genName(s, gender),
+      gender: gender,
+      age: o.age || ri(s, 16, 34),
+      origin: o.origin || pick(s, D.ORIGINS),
+      role: o.role || '弟子',
+      join: s.month,
+      level: o.level || ri(s, 1, apt >= 4 ? 5 : 3),
+      prog: o.prog || 0,
+      apt: apt,
+      xin: o.xin || clamp(ri(s, 30, 88) + (apt >= 4 ? ri(s, -12, 8) : 0), 15, 98),
+      personality: o.personality || pick(s, D.PERS),
+      loyalty: o.loyalty || ri(s, 38, 72),
+      mood: o.mood || ri(s, 50, 78),
+      fatigue: 0,
+      health: o.health || 100,
+      job: 'rest',
+      path: o.path || pick(s, ['剑', '丹', '阵', '体', '符']),
+      talents: o.talents || (o.role === '宗主' ? [] : rollTalents(s, apt)),
+      hidden: o.hidden !== undefined ? o.hidden : (o.role === '宗主' ? null : rollHidden(s, 0.3)),
+      known: { xin: o.role === '宗主', talents: o.role === '宗主', hidden: o.role === '宗主' },
+      tags: [],
+      rival: null,
+      hurtLog: 0,
+      breaks: 0
+    };
+    if (d.hidden && d.hidden.id === 'quiet') d.xin = clamp(d.xin + 12, 15, 99);
+    if (d.talents.some(function (t) { return t.id === 'kill'; })) d.xin = clamp(d.xin - 8, 10, 99);
+    if (d.talents.some(function (t) { return t.id === 'quiet'; })) d.xin = clamp(d.xin + 10, 10, 99);
+    return d;
+  }
+
+  function talentMul(d, tag) {
+    return d.talents.some(function (t) { return t.tag === tag; }) ? 1 : 0;
+  }
+
+  /* ---------------- 宗派 ---------------- */
+  function newGame(opt) {
+    opt = opt || {};
+    var s = {
+      seed: opt.seed || 20261212,
+      rngState: 0,
+      nextId: 1,
+      sectName: opt.sectName || '青岚宗',
+      month: 1,
+      res: { lingshi: 120, lingmi: 80, caoyao: 30, mucai: 20, kuangshi: 10, shengwang: 5 },
+      buildings: { main: 1, field: 1, house: 1, array: 1, train: 1, hall: 1 },
+      servants: 4,
+      policy: 'rest',
+      policyLock: 0,
+      disciples: [],
+      candidates: [],
+      sects: D.SECTS.map(function (x) {
+        var c = {};
+        for (var k in x) c[k] = x[k];
+        c.rel = 0; c.tags = []; c.known = 0; c.met = false; c.power0 = x.power;
+        return c;
+      }),
+      pending: [],
+      log: [],
+      report: [],
+      lastReport: null,
+      clues: { sword: 0, dan: 0, array: 0, hidden: 0 },
+      places: { herb: true, ancient: false },
+      trade: {}, allies: {}, wars: {}, threats: {},
+      tribute: null,
+      veinMul: 0,
+      plague: 0,
+      attention: 0,
+      diploUsed: 0, exploreUsed: 0,
+      buildHelp: 0,
+      hints: [],
+      ended: false, ending: null, finalChoice: null,
+      flags: {}, tags: {},
+      stats: { wars: 0, wins: 0, events: 0, hurt: 0, deaths: 0, recruits: 0, famine: 0 },
+      chapter: []
+    };
+    s.rngState = s.seed;
+
+    /* 初始情报：邻近三家 + 两家传闻 */
+    s.sects.forEach(function (x) {
+      if (['luoxia', 'qingmu'].indexOf(x.id) >= 0) { x.known = 2; x.met = true; x.rel = 15; }
+      else if (['shiyue', 'xuanjian', 'heifeng'].indexOf(x.id) >= 0) { x.known = 1; x.met = true; x.rel = 0; }
+    });
+
+    /* 宗主 + 两名弟子 */
+    var master = makeDisciple(s, {
+      name: '沈砚', gender: '男', age: 41, origin: '本宗传承', role: '宗主',
+      level: 9, apt: 3, xin: 78, personality: '沉稳', loyalty: 100, path: '剑'
+    });
+    s.disciples.push(master);
+    s.disciples.push(makeDisciple(s, { level: 3, apt: 1, xin: 92, origin: '灾童', path: '丹', age: 19, mode: 'orphan', hidden: null }));
+    s.disciples.push(makeDisciple(s, { level: 4, apt: 2, origin: '散修', path: '剑', age: 23 }));
+
+    /* 师徒关系 */
+    s.disciples.forEach(function (d) { if (d.role !== '宗主') d.master = master.id; });
+    master.pupils = s.disciples.filter(function (d) { return d.role !== '宗主'; }).map(function (d) { return d.id; });
+
+    addLog(s, '青岚宗接掌第七代。主殿只剩半堵墙，灵田三亩，弟子二人。', 'start');
+    s.report = ['你从上一任手里接过这座山门。账上余灵石一百二十枚，灵米八十石，弟子二人，杂役四名。',
+      '十五宗里，青岚宗排在最末。这不是秘密，山下卖豆腐的都知道。'];
+    s.lastReport = s.report.slice();
+    return s;
+  }
+
+  /* ---------------- 记录 ---------------- */
+  function addLog(s, text, tag) {
+    s.log.unshift({ m: s.month, y: yearOf(s.month), mn: monthOf(s.month), text: text, tag: tag || '' });
+    if (s.log.length > 300) s.log.pop();
+  }
+  function yearOf(m) { return Math.floor((m - 1) / 12) + 1; }
+  function monthOf(m) { return ((m - 1) % 12) + 1; }
+
+  /* ---------------- 容量 ---------------- */
+  function caps(s) {
+    var b = s.buildings;
+    var main = D.BUILDINGS[0].cap[b.main];
+    var house = D.BUILDINGS[2].cap[b.house];
+    var food = Math.floor((D.BUILDINGS[1].yield[b.field] + s.servants) * 0.85);
+    var mentors = s.disciples.filter(function (d) { return d.role === '宗主' || d.level >= 10; }).length;
+    var guide = 6 + (Math.max(1, mentors) - 1) * 5;
+    var min = Math.min(main, house, food, guide);
+    var kB = min === main ? 'main' : (min === house ? 'house' : (min === food ? 'field' : 'guide'));
+    return { main: main, house: house, food: food, guide: guide, min: min, bottleneck: kB };
+  }
+
+  function coreCount(s) { return s.disciples.length; }
+
+  /* ---------------- 产出预览 ---------------- */
+  function prodPreview(s) {
+    var b = s.buildings, out = { lingmi: 0, caoyao: 0, lingshi: 0, mucai: 0, kuangshi: 0, shengwang: 0, consume: 0, fert: 0, note: [] };
+    var baseField = D.BUILDINGS[1].yield[b.field];
+    var farmSum = 0, herbSum = 0, missionSum = 0;
+    s.disciples.forEach(function (d) {
+      if (d.role === '宗主') return;
+      if (d.health <= 0 || d.fatigue > 92) return;
+      var eff = d.health < 40 ? 0.5 : 1;
+      if (d.job === 'farm') farmSum += Math.round(3 * (talentMul(d, 'farmMul') ? 1.4 : 1) * eff);
+      if (d.job === 'herb') herbSum += Math.round((4 + d.apt * 1.2) * (talentMul(d, 'herbMul') ? 1.4 : 1) * eff);
+      if (d.job === 'mission') missionSum += Math.round(10 * D.BUILDINGS[5].mul[b.hall] * (s.policy === 'fortify' ? 0.75 : 1));
+      if (d.job === 'build') { out.mucai += 3; out.kuangshi += 2; }
+    });
+    out.lingmi = baseField + s.servants + farmSum;
+    if (s.policy === 'rest') out.lingmi = Math.round(out.lingmi * 1.25);
+    out.caoyao = herbSum;
+    if (s.policy === 'alchemy') out.caoyao = Math.round(out.caoyao * 1.5);
+
+    out.lingshi = 2 + (s.veinMul ? Math.round(8 * s.veinMul) : 0) + missionSum;
+    Object.keys(s.trade).forEach(function (id) {
+      var sec = sectById(s, id);
+      out.lingshi += sec && sec.rel > -40 ? 6 : 3;
+    });
+    if (s.policy === 'cultivate') out.lingshi -= 12;
+    if (s.tribute) out.lingshi -= Math.round(s.tribute.amount / 12);
+    if (s.plague > 0) { out.lingmi = Math.round(out.lingmi * 0.5); out.note.push('时疫未消，产出减半'); }
+    out.consume = coreCount(s) + s.servants;
+    out.fert = out.lingmi - out.consume;
+    return out;
+  }
+
+  /* ---------------- 岗位 ---------------- */
+  function assignJob(s, id, job) {
+    var d = s.disciples.find(function (x) { return x.id === id; });
+    if (!d) return { ok: false, msg: '没有这名弟子' };
+    if (d.role === '宗主') return { ok: false, msg: '宗主是宗门意志，不参与具体职役。' };
+    if (d.health <= 0) return { ok: false, msg: d.name + '卧病在床，需先疗养。' };
+    if (!D.JOBS.some(function (j) { return j.id === job; })) return { ok: false, msg: '无此岗位' };
+    d.job = job;
+    return { ok: true };
+  }
+
+  /* ---------------- 建筑 ---------------- */
+  function upgradeCost(s, bid) {
+    var def = D.BUILDINGS.find(function (b) { return b.id === bid; });
+    var lv = s.buildings[bid];
+    if (lv >= def.max) return null;
+    var cost = {};
+    var raw = def.cost[lv] || {};
+    for (var k in raw) cost[k] = Math.max(1, Math.round(raw[k] * (1 - 0.1 * Math.min(3, s.buildHelp))));
+    return cost;
+  }
+
+  function upgrade(s, bid) {
+    var def = D.BUILDINGS.find(function (b) { return b.id === bid; });
+    if (!def) return { ok: false, msg: '无此建筑' };
+    if (s.buildings[bid] >= def.max) return { ok: false, msg: def.name + '已是本版最高等级。' };
+    var cost = upgradeCost(s, bid);
+    for (var k in cost) if (s.res[k] < cost[k]) return { ok: false, msg: '资源不足：' + resName(k) + ' 需 ' + cost[k] + '，现有 ' + Math.floor(s.res[k]) + '。' };
+    for (var k2 in cost) s.res[k2] -= cost[k2];
+    s.buildings[bid]++;
+    s.buildHelp = 0;
+    addLog(s, def.name + '扩建至 Lv.' + s.buildings[bid] + '。', 'build');
+    return { ok: true, msg: def.name + '已升至 Lv.' + s.buildings[bid] + '。' };
+  }
+
+  function resName(k) {
+    return { lingshi: '灵石', lingmi: '灵米', caoyao: '草药', mucai: '木材', kuangshi: '矿石', shengwang: '声望' }[k] || k;
+  }
+
+  /* ---------------- 政策 ---------------- */
+  function setPolicy(s, pid) {
+    if (s.month < s.policyLock) return { ok: false, msg: '政策每三月一换，还需等 ' + (s.policyLock - s.month) + ' 个月。' };
+    if (!D.POLICIES.some(function (p) { return p.id === pid; })) return { ok: false, msg: '无此政策' };
+    if (s.policy === pid) return { ok: false, msg: '当前已是这项政策。' };
+    s.policy = pid;
+    s.policyLock = s.month + 3;
+    var p = D.POLICIES.find(function (x) { return x.id === pid; });
+    addLog(s, '宗门定策：' + p.name + '。', 'policy');
+    return { ok: true, msg: '自本月起施行「' + p.name + '」。' };
+  }
+
+  /* ---------------- 外交 ---------------- */
+  function sectById(s, id) { return s.sects.find(function (x) { return x.id === id; }); }
+
+  var DIPLO = [
+    { id: 'trade', name: '通商', need: 20, cost: 0 },
+    { id: 'gift', name: '赠礼', need: -80, cost: 20 },
+    { id: 'pact', name: '互不侵犯', need: 30, cost: 0 },
+    { id: 'ally', name: '结盟', need: 60, cost: 0 },
+    { id: 'press', name: '施压警告', need: -100, cost: 0 },
+    { id: 'cut', name: '断交', need: -100, cost: 0 },
+    { id: 'war', name: '宣战', need: -100, cost: 0 },
+    { id: 'peace', name: '议和', need: -100, cost: 0 }
+  ];
+
+  function diploCheck(s, sid) {
+    var sec = sectById(s, sid);
+    if (!sec) return '无此宗门';
+    if (sec.known === 0) return '你连他们的山门朝哪开都不知道。';
+    if (s.diploUsed > 0) return '本月已用过一次外交，下月再说。';
+    return null;
+  }
+
+  function diplomacy(s, sid, act) {
+    var err = diploCheck(s, sid);
+    if (err) return { ok: false, msg: err };
+    var sec = sectById(s, sid);
+    var A = DIPLO.find(function (d) { return d.id === act; });
+    if (!A) return { ok: false, msg: '无此外交手段' };
+
+    if (act === 'gift') {
+      if (s.res.lingshi < 20) return { ok: false, msg: '灵石不足二十，礼薄了反而失礼。' };
+      s.res.lingshi -= 20; s.diploUsed = 1;
+      var gain = 10 + Math.round(s.res.shengwang / 8) + (s.policy === 'hide' ? -3 : 0);
+      sec.rel = clamp(sec.rel + gain, -100, 100);
+      tagRel(sec, '有恩');
+      return { ok: true, msg: '你备了礼送上' + sec.name + '，对方收了。关系 +' + gain + '。' };
+    }
+
+    if (act === 'trade') {
+      if (sec.rel < 20) return { ok: false, msg: sec.name + '对你还没到愿意常年往来的地步（关系需 20 以上）。' };
+      s.diploUsed = 1;
+      if (s.trade[sec.id]) return { ok: false, msg: '与' + sec.name + '的通商已在走。' };
+      s.trade[sec.id] = true; sec.rel = clamp(sec.rel + 4, -100, 100);
+      return { ok: true, msg: '与' + sec.name + '签下常商。此后每月有灵石进项。' };
+    }
+
+    if (act === 'pact') {
+      if (sec.rel < 30) return { ok: false, msg: '对方不愿与一个关系尚浅的宗门签这种字据。' };
+      s.diploUsed = 1;
+      sec.pact = true; sec.rel = clamp(sec.rel + 6, -100, 100);
+      tagRel(sec, '互不侵犯');
+      return { ok: true, msg: '你与' + sec.name + '签下互不侵犯之约。边境的摩擦会少很多。' };
+    }
+
+    if (act === 'ally') {
+      if (sec.rel < 60) return { ok: false, msg: '结盟需关系 60 以上。现在' + sec.name + '只把你当个邻居。' };
+      if (s.res.shengwang < 20) return { ok: false, msg: '声望不足二十，结盟的分量不够。' };
+      s.diploUsed = 1;
+      s.allies[sec.id] = true; sec.rel = clamp(sec.rel + 10, -100, 100);
+      tagRel(sec, '共同御敌');
+      addLog(s, '与' + sec.name + '结盟。', 'diplo');
+      return { ok: true, msg: '歃血为盟。' + sec.name + '的人来了三十个，在你山门前站了一排，让山下都看见了。' };
+    }
+
+    if (act === 'press') {
+      s.diploUsed = 1;
+      var p = power(s), e = sec.power;
+      if (p * 1.4 > e && chance(s, 0.55)) {
+        sec.rel = clamp(sec.rel - 20, -100, 100);
+        s.res.shengwang += 3;
+        tagRel(sec, '有仇');
+        return { ok: true, msg: '你把话带到了：' + sec.name + '退了半步，边境上的人撤了。关系恶化，但这一手立住了。' };
+      }
+      sec.rel = clamp(sec.rel - 30, -100, 100);
+      s.attention += 15;
+      tagRel(sec, '有仇');
+      return { ok: false, msg: '你的分量不够。' + sec.name + '只回了一句“知道了”，随后把这件事当笑话讲给了别家听。' };
+    }
+
+    if (act === 'cut') {
+      s.diploUsed = 1;
+      sec.rel = clamp(sec.rel - 40, -100, 100);
+      delete s.trade[sec.id];
+      return { ok: true, msg: '你断了与' + sec.name + '的往来。商队不再上山。' };
+    }
+
+    if (act === 'war') {
+      s.diploUsed = 1;
+      s.wars[sec.id] = { since: s.month };
+      sec.rel = -100;
+      s.stats.wars++;
+      s.attention += 30;
+      addLog(s, '对' + sec.name + '宣战。', 'war');
+      return resolveWar(s, sec.id, true);
+    }
+
+    if (act === 'peace') {
+      if (!s.wars[sec.id]) return { ok: false, msg: '你们并未交战。' };
+      s.diploUsed = 1;
+      if (sec.rel > -60 || s.res.shengwang > 40) {
+        delete s.wars[sec.id];
+        sec.rel = clamp(sec.rel + 15, -100, 100);
+        return { ok: true, msg: '议和成了。双方在界石前各退一步，各自抬回自己的人。' };
+      }
+      return { ok: false, msg: sec.name + '不接受议和。他们说这梁子还没算完。' };
+    }
+    return { ok: false, msg: '无此操作' };
+  }
+
+  function tagRel(sec, t) {
+    if (sec.tags.indexOf(t) < 0) sec.tags.push(t);
+  }
+
+  /* ---------------- 战力 ---------------- */
+  function disciplePower(s, d) {
+    var base = d.level <= 9 ? 1.4 + d.level * 0.9 : 10 + (d.level - 9) * 6;
+    if (d.health < 40) base *= 0.6;
+    if (d.fatigue > 80) base *= 0.7;
+    if (d.talents.some(function (t) { return t.id === 'sword'; })) base *= 1.25;
+    if (d.talents.some(function (t) { return t.id === 'kill'; })) base *= 1.3;
+    base *= D.BUILDINGS[4].mul[s.buildings.train];
+    return base;
+  }
+
+  function power(s) {
+    var p = 0;
+    s.disciples.forEach(function (d) { if (d.role !== '宗主') p += disciplePower(s, d); });
+    p += s.buildings.array * 2.2;
+    p += Math.min(6, s.res.caoyao / 8);
+    Object.keys(s.allies).forEach(function (id) {
+      var sec = sectById(s, id);
+      if (sec) p += sec.power * 0.18;
+    });
+    return Math.round(p * 10) / 10;
+  }
+
+  function guard(s) {
+    var g = s.buildings.array * 2.2;
+    s.disciples.forEach(function (d) {
+      if (d.job === 'patrol' && d.health > 0) g += 2.2 + d.level * 0.3;
+    });
+    if (s.policy === 'fortify') g *= 1.3;
+    return Math.round(g * 10) / 10;
+  }
+
+  /* ---------------- 战争 ---------------- */
+  function resolveWar(s, sid, initiator) {
+    var sec = sectById(s, sid);
+    var p = power(s), e = sec.power;
+    Object.keys(sec.alliesOf || {}).forEach(function () { });
+    s.stats.wars++;
+    var lines = [];
+    if (p > e * 1.05) {
+      s.stats.wins++;
+      sec.power = Math.round(sec.power * 0.72);
+      sec.rel = -100;
+      s.res.lingshi += 30 + sec.power;
+      s.res.shengwang += 8;
+      s.attention += 25;
+      tagRel(sec, '有仇');
+      addLog(s, '山门决战：击退' + sec.name + '。', 'war');
+      return { ok: true, msg: '两阵对撞，护山阵撑住了。' + sec.name + '的人退到界石外，丢下的旗子被弟子拾了回来。声威大涨。' };
+    }
+    if (p > e * 0.72) {
+      sec.power = Math.round(sec.power * 0.9);
+      s.res.shengwang += 2;
+      s.disciples.forEach(function (d) { if (d.role !== '宗主' && chance(s, 0.5)) wound(s, d, ri(s, 8, 22)); });
+      s.res.caoyao -= 8;
+      addLog(s, '与' + sec.name + '血战，两败俱伤。', 'war');
+      return { ok: true, msg: '打了三天三夜，谁也没进谁的山门。最后各自收兵。你清点人数时，少了一个。' };
+    }
+    /* 大败 */
+    s.disciples.forEach(function (d) { if (d.role !== '宗主') wound(s, d, ri(s, 15, 35)); });
+    s.res.lingshi = Math.floor(s.res.lingshi * 0.5);
+    s.res.caoyao = Math.floor(s.res.caoyao * 0.4);
+    s.res.shengwang = Math.max(0, s.res.shengwang - 10);
+    s.attention += 10;
+    addLog(s, '与' + sec.name + '决战大败。', 'war');
+    if (p < e * 0.4) {
+      endGame(s, 'ruined', sec.name + '破你山门。主殿的火烧了三日，青岚宗的匾被摘下来，扔在山下的泥里。');
+      return { ok: false, msg: '护山阵一炷香就碎了。你看着' + sec.name + '的人从缺口涌进来——这一局，到此为止。' };
+    }
+    return { ok: false, msg: '阵破了半边，弟子抬回来一半。你在殿前站到天亮，把这一笔记进宗门志。' };
+  }
+
+  function wound(s, d, amt) {
+    if (!d) return;
+    d.health = clamp(d.health - amt, 0, 100);
+    d.mood = clamp(d.mood - Math.round(amt / 3), 0, 100);
+    s.stats.hurt++;
+    if (d.health <= 0) {
+      s.stats.deaths++;
+      addLog(s, d.name + '伤重不治，殁于山门。', 'death');
+    }
+  }
+
+  /* ---------------- 探索 ---------------- */
+  function explore(s, place, ids, mode) {
+    if (s.ended) return { ok: false, msg: '本局已结束' };
+    if (s.exploreUsed > 0) return { ok: false, msg: '本月已派过一支队伍。' };
+    if (place === 'ancient' && !s.places.ancient) return { ok: false, msg: '你还没找到遗府的入口。' };
+    ids = ids || [];
+    if (ids.length === 0) return { ok: false, msg: '至少要带一个人去。' };
+    if (ids.length > 3) return { ok: false, msg: '最多带三人。人多反而招眼。' };
+    var team = [];
+    for (var i = 0; i < ids.length; i++) {
+      var d = s.disciples.find(function (x) { return x.id === ids[i]; });
+      if (!d || d.role === '宗主') return { ok: false, msg: '队伍里有人不在山上。' };
+      if (d.health < 30) return { ok: false, msg: d.name + '伤得太重，走不了山路。' };
+      team.push(d);
+    }
+    s.exploreUsed = 1;
+
+    var teamPower = 0;
+    team.forEach(function (d) { teamPower += disciplePower(s, d); });
+    var hallMul = D.BUILDINGS[5].mul[s.buildings.hall];
+    var policyMul = s.policy === 'fortify' ? 0.75 : 1;
+    var clueMul = s.policy === 'hide' ? 0.6 : 1;
+    var roll = rnd(s) * 1.4 + teamPower / 30 + hallMul * 0.25;
+
+    /* 遭遇判定 */
+    var encounter = null;
+    if (rnd(s) < 0.42) {
+      var near = s.sects.filter(function (x) { return x.power > 15; });
+      encounter = pick(s, near);
+    }
+
+    var out = { ok: true, msg: '', lines: [] };
+
+    function loot() {
+      var gains = [];
+      if (place === 'herb') {
+        var h = Math.round((8 + teamPower * 0.8) * policyMul);
+        s.res.caoyao += h; gains.push('草药 +' + h);
+        if (chance(s, 0.4 * clueMul) && s.clues.dan < 3) { s.clues.dan += 1; gains.push('得一卷药经残页（丹道线索）'); }
+      } else {
+        var l = Math.round((12 + teamPower * 0.8) * policyMul);
+        s.res.lingshi += l; gains.push('灵石 +' + l);
+        if (chance(s, 0.35 * clueMul)) {
+          var k = pick(s, ['sword', 'array', 'hidden', 'dan']);
+          if (s.clues[k] < 3) {
+            s.clues[k] += (team.some(function (d) { return d.talents.some(function (t) { return t.id === 'memory'; }); }) ? 2 : 1);
+            s.clues[k] = Math.min(3, s.clues[k]);
+            gains.push('残卷录下「' + clueName(k) + '」线索');
+          }
+        }
+      }
+      if (chance(s, 0.3)) {
+        var sv = Math.round(1 + teamPower * 0.04);
+        s.res.shengwang += sv; gains.push('声望 +' + sv);
+      }
+      out.lines.push('收获：' + gains.join('；'));
+    }
+
+    function risk() {
+      var base = place === 'herb' ? 0.22 : 0.38;
+      if (s.buildings.hall >= 3) base -= 0.06;
+      if (chance(s, base)) {
+        var victim = pick(s, team);
+        var amt = ri(s, 6, 18);
+        wound(s, victim, amt);
+        out.lines.push(victim.name + '负伤，伤势 ' + amt + '（余 ' + victim.health + '）。');
+      }
+    }
+
+    if (encounter && chance(s, 0.35)) {
+      /* 遭遇别的宗门队伍，交给玩家决断 */
+      s.pending.push({ ev: makeEncounterEvent(s, place, encounter, team.map(function (d) { return d.id; })), pid: 'p' + (s.nextId++) });
+      out.lines.push('途中撞见' + encounter.name + '的队伍，双方在秘境门口对峙。');
+      out.msg = out.lines.join('\n');
+      return out;
+    }
+
+    loot(); risk();
+    out.msg = out.lines.join('\n');
+    addLog(s, '派遣队伍前往' + (place === 'herb' ? '灵药谷' : '古修遗府') + '。', 'explore');
+    return out;
+  }
+
+  function clueName(k) {
+    return { sword: '剑', dan: '丹', array: '阵', hidden: '隐' }[k] || '未名';
+  }
+
+  function makeEncounterEvent(s, place, sec, teamIds) {
+    var pid = 'enc' + (s.nextId++);
+    return {
+      id: pid,
+      title: '秘境对峙 · ' + sec.name,
+      text: '秘境门口，' + sec.name + '的人先到一步。领头的是个' + (sec.tier === 2 ? '穿执事袍的中年人' : '沉默的年轻人') + '，他看见你的人数，手按在了兵刃上。',
+      opts: [
+        {
+          label: '提议合作', hint: '按人头分，风险低',
+          run: function (st, api) {
+            api.rel(sec.id, 8);
+            var gain = place === 'herb' ? 6 : 12;
+            api.res(place === 'herb' ? 'caoyao' : 'lingshi', gain);
+            return '两边把话说开，各分一半。' + sec.name + '的人临走时还替你挡了一阵阴风。这一趟不亏。';
+          }
+        },
+        {
+          label: '抢先动手', hint: '战力判定',
+          run: function (st, api) {
+            var p = api.teamPower(teamIds);
+            if (p > sec.power / 5) {
+              api.res('lingshi', 20); api.res('caoyao', 6);
+              api.rel(sec.id, -25); api.res('shengwang', 2);
+              return '你们先动了手。对方没想到一个破落宗门敢抢，退到崖下。东西全归了你，仇也结下了。';
+            }
+            api.rel(sec.id, -25);
+            var v = api.pickTeam(teamIds);
+            if (v) api.wound(v, api.ri(10, 24));
+            return '你们输了。东西没抢到，人被打伤，退回来时天都黑了。';
+          }
+        },
+        {
+          label: '退走', hint: '一无所获，保存人手',
+          run: function (st, api) {
+            api.res('shengwang', -1);
+            return '你带人退了。回去的路上没人说话。' + sec.name + '那队人在背后笑了很久。';
+          }
+        }
+      ]
+    };
+  }
+
+  /* ---------------- 事件 API ---------------- */
+  function makeApi(s) {
+    function pay(k, v) { if (s.res[k] < v) return false; s.res[k] -= v; return true; }
+    var api = {
+      state: s,
+      pay: pay,
+      res: function (k, v) { s.res[k] = Math.max(0, s.res[k] + v); },
+      mood: function (v) { s.disciples.forEach(function (d) { d.mood = clamp(d.mood + v, 0, 100); }); },
+      rel: function (id, v) {
+        var sec = sectById(s, id);
+        if (!sec) return;
+        sec.rel = clamp(sec.rel + v, -100, 100);
+        if (sec.known === 0) sec.known = 1;
+        sec.met = true;
+        if (v <= -10) tagRel(sec, '有仇');
+        if (v >= 10) tagRel(sec, '有恩');
+      },
+      tag: function (n) { s.tags[n] = (s.tags[n] || 0) + 1; },
+      log: function (t, tg) { addLog(s, t, tg); },
+      clue: function (k, n) { s.clues[k] = Math.min(3, (s.clues[k] || 0) + n); },
+      unlock: function (p) { s.places[p] = true; },
+      servants: function (n) { s.servants = Math.min(12, s.servants + n); },
+      trade: function (id) { s.trade[id] = true; },
+      vein: function (m) { s.veinMul = m === undefined ? 1 : m; },
+      tribute: function (id, amt) { s.tribute = { id: id, amount: amt }; },
+      threat: function (id, v) { s.threats[id] = v; s.attention += 10; },
+      plague: function (n) { s.plague = n; },
+      healAll: function (n) { s.disciples.forEach(function (d) { d.health = clamp(d.health + n, 0, 100); d.fatigue = Math.max(0, d.fatigue - 10); }); },
+      breakAlly: function (id) { delete s.allies[id]; },
+      removeHidden: function (hid) {
+        var i = s.disciples.findIndex(function (d) { return d.hidden && d.hidden.id === hid; });
+        if (i >= 0) { s.disciples.splice(i, 1); }
+      },
+      writeOff: function () { },
+      rnd: function () { return rnd(s); },
+      chance: function (p) { return chance(s, p); },
+      ri: function (a, b) { return ri(s, a, b); },
+      pick: function (a) { return pick(s, a); },
+      strongest: function () {
+        var arr = s.disciples.filter(function (d) { return d.role !== '宗主' && d.health > 0; });
+        if (!arr.length) return null;
+        return arr.reduce(function (a, b) { return a.level >= b.level ? a : b; });
+      },
+      worstXin: function () {
+        var arr = s.disciples.filter(function (d) { return d.role !== '宗主'; });
+        if (!arr.length) return null;
+        return arr.reduce(function (a, b) { return a.xin <= b.xin ? a : b; });
+      },
+      lowestLoyalty: function () {
+        var arr = s.disciples.filter(function (d) { return d.role !== '宗主'; });
+        if (!arr.length) return null;
+        return arr.reduce(function (a, b) { return a.loyalty <= b.loyalty ? a : b; });
+      },
+      pathDisciple: function (p) {
+        return s.disciples.find(function (d) { return d.path === p && d.role !== '宗主'; }) || null;
+      },
+      power: function () { return power(s); },
+      guard: function () { return guard(s); },
+      teamPower: function (ids) {
+        var t = 0;
+        ids.forEach(function (id) { var d = s.disciples.find(function (x) { return x.id === id; }); if (d) t += disciplePower(s, d); });
+        return t;
+      },
+      pickTeam: function (ids) {
+        var arr = ids.map(function (id) { return s.disciples.find(function (x) { return x.id === id; }); }).filter(Boolean);
+        return arr.length ? pick(s, arr) : null;
+      },
+      wound: function (d, amt) { wound(s, d, amt); },
+      leave: function (id) {
+        var i = s.disciples.findIndex(function (d) { return d.id === id; });
+        if (i >= 0) s.disciples.splice(i, 1);
+      },
+      addCandidate: function (mode) { addCandidate(s, mode || 'wander'); },
+      addTalent: function (observe) {
+        var c = makeCandidate(s, 'talent');
+        c.apt = 5; c.level = ri(s, 4, 6); c.xin = ri(s, 45, 88);
+        c.obs = observe ? 1 : 0;
+        s.candidates.push(c);
+      },
+      removeCandidate: function (i) { s.candidates.splice(i, 1); }
+    };
+    return api;
+  }
+
+  /* ---------------- 候选人 ---------------- */
+  var FLAWS = ['左腿有旧伤，走路微跛', '说话时不敢对视', '行李里藏着一把不属于散修的短刀', '衣袖内侧有洗不掉的墨迹，像符', '指甲修得很干净，不像做过粗活', '手上有旧疤，像是被绑过', '身上有一枚不合身份的玉扣', '问他师承，他答得太顺了'];
+  var RUMOR = [
+    '山下人说他在破庙里住了一个冬天，没偷过一针一线。',
+    '有人见他给病倒的老乞丐喂过粥。',
+    '据说他原来那家门派，是被黑风教一夜灭的。',
+    '他出手救过一个孩子，但也打断过两个人的腿。',
+    '有人看见他与陌生人接头，说了三句话就走了。',
+    '他在集上摆过摊算卦，算得准，收钱却不多。',
+    '据说他从北边来，来时一路没停。',
+    '山下的猎户说，他在林子里住了半个月，没生过一次火。'
+  ];
+
+  function makeCandidate(s, mode) {
+    var gender = rnd(s) < 0.6 ? '男' : '女';
+    var c = makeDisciple(s, {
+      mode: mode, gender: gender,
+      level: ri(s, 1, mode === 'hire' ? 5 : 4),
+      xin: clamp(ri(s, 32, 92), 12, 98),
+      loyalty: mode === 'hire' ? ri(s, 18, 40) : ri(s, 35, 70)
+    });
+    c.status = 'candidate';
+    c.mode = mode;
+    c.rumor = pick(s, RUMOR);
+    c.flaw = pick(s, FLAWS);
+    c.obs = 0;
+    c.exposed = false;
+    c.hints = [];
+    c.fee = mode === 'hire' ? ri(s, 25, 45) : (mode === 'referral' ? 10 : 0);
+    return c;
+  }
+
+  function addCandidate(s, mode) {
+    if (s.candidates.length >= 3) return;
+    s.candidates.push(makeCandidate(s, mode || 'wander'));
+  }
+
+  function observeCandidate(s, idx) {
+    var c = s.candidates[idx];
+    if (!c) return { ok: false, msg: '人已不在。' };
+    if (c.obs >= 2) return { ok: false, msg: '该看的都看过了，再看也只是他愿意让你看的那面。' };
+    c.obs++;
+    var txt;
+    if (c.obs === 1) {
+      txt = '你让他在院子里扫地，故意把一袋灵米撒在墙根。' +
+        (c.apt >= 4 ? '他扫到墙角时停了一下，把米拢起来送进厨房，一粒没留。' : '他扫得很仔细，米扫干净了，可是脸色不太好看——他觉得这活不该他做。');
+    } else {
+      txt = '你召他来，说有个旧门派的仇家在外头打听他。' +
+        (c.xin >= 65 ? '他沉默了很久，说“那我走，不给山上添麻烦”。说这话时手是稳的。' : '他先是慌，接着开始讲一堆理由。理由越多，你越明白他心里没底。');
+    }
+    c.hints.push(txt);
+    if (c.obs >= 2) c.known.xin = true;
+    return { ok: true, msg: txt };
+  }
+
+  function recruit(s, idx) {
+    var c = s.candidates[idx];
+    if (!c) return { ok: false, msg: '人已走。' };
+    var cap = caps(s);
+    if (s.disciples.length >= cap.min) {
+      return { ok: false, msg: '收不下。' + (cap.bottleneck === 'main' ? '主殿编制已满' : cap.bottleneck === 'house' ? '居所住满了' : cap.bottleneck === 'field' ? '灵米养不起更多人' : '没有能带人的师父') + '。' };
+    }
+    if (c.fee && s.res.lingshi < c.fee) return { ok: false, msg: '需 ' + c.fee + ' 灵石，你出不起。' };
+    if (c.fee) s.res.lingshi -= c.fee;
+
+    delete c.status; delete c.rumor; delete c.flaw; delete c.obs; delete c.hints; delete c.exposed; delete c.fee; delete c.mode;
+    c.job = 'rest';
+    c.role = '弟子';
+    c.join = s.month;
+    c.known = { xin: c.known.xin || false, talents: c.known.talents || false, hidden: false };
+    var master = s.disciples.find(function (d) { return d.role === '宗主'; });
+    if (master) { c.master = master.id; master.pupils = (master.pupils || []).concat([c.id]); }
+    s.disciples.push(c);
+    s.candidates.splice(idx, 1);
+    s.stats.recruits++;
+    addLog(s, '收' + c.name + '入门，出身' + c.origin + '。测灵：' + D.APT[c.apt - 1].name + '。', 'recruit');
+    return { ok: true, msg: c.name + '入门。测灵结果：' + D.APT[c.apt - 1].name + '——' + D.APT[c.apt - 1].desc };
+  }
+
+  function hire(s) {
+    if (s.candidates.length >= 3) return { ok: false, msg: '客舍住满了，先打发了旧人再说。' };
+    if (s.res.lingshi < 25) return { ok: false, msg: '延请客卿要先备定金，你手上不足二十五灵石。' };
+    addCandidate(s, 'hire');
+    return { ok: true, msg: '你放出话去：青岚宗延请客卿，酬以灵石。三日之内，山门外来了人。\n\n客卿背景复杂，忠诚普遍偏低——能补岗位，撑不起根基。' };
+  }
+
+  /* ---------------- 事件滚动 ---------------- */
+  var ONCE_EVENTS = ['bully_help', 'heart_demon', 'tribute', 'stele', 'ancient_gate', 'heaven_talent',
+    'dynasty_envoy', 'old_enemy', 'relic_sword', 'spirit_vein', 'merchant', 'spy', 'ally_call'];
+
+  function rollEvents(s) {
+    var n = 0;
+    var base = 0.42 + s.attention / 200;
+    if (chance(s, base)) n++;
+    if (chance(s, 0.18 + s.attention / 300)) n++;
+    if (s.policy === 'hide') n = Math.max(0, n - 1);
+    for (var i = 0; i < n; i++) {
+      var pool = D.EVENTS.filter(function (e) {
+        if (e.scripted) return false;
+        if (e.minMonth && s.month < e.minMonth) return false;
+        if (e.when && !e.when(s)) return false;
+        if (s.tags['ev_' + e.id] && (e.once || ONCE_EVENTS.indexOf(e.id) >= 0)) return false;
+        if (e.id === 'finale') return false;
+        return true;
+      });
+      if (!pool.length) break;
+      var weights = pool.map(function (e) { return e.weight || 1; });
+      var total = weights.reduce(function (a, b) { return a + b; }, 0);
+      var r = rnd(s) * total, k = 0, chosen = pool[0];
+      for (var j = 0; j < pool.length; j++) { k += weights[j]; if (r <= k) { chosen = pool[j]; break; } }
+      var dupe = s.pending.some(function (p) { return p.ev.id === chosen.id; });
+      if (dupe) continue;
+      s.pending.push({ ev: chosen, pid: 'p' + (s.nextId++) });
+      s.tags['ev_' + chosen.id] = 1;
+      s.stats.events++;
+    }
+    /* 招募候选 */
+    var cch = 0.3 + s.res.shengwang / 300;
+    if (s.policy === 'recruit') cch += 0.24;
+    if (caps(s).min > s.disciples.length && s.candidates.length < 3 && chance(s, cch)) {
+      addCandidate(s, 'wander');
+    }
+  }
+
+  /* ---------------- 选择 ---------------- */
+  function chooseOption(s, pidx, oidx) {
+    var p = s.pending[pidx];
+    if (!p) return { ok: false, msg: '此事已过。' };
+    var o = p.ev.opts[oidx];
+    if (!o) return { ok: false, msg: '无此选项' };
+    var api = makeApi(s);
+    var txt = o.run(s, api) || '';
+    addLog(s, p.ev.title + '：' + o.label, 'event');
+    s.pending.splice(pidx, 1);
+    if (s.finalChoice) { /* 终章选择记录 */ }
+    return { ok: true, msg: txt };
+  }
+
+  /* ---------------- 月末结算 ---------------- */
+  function endMonth(s) {
+    if (s.ended) return { ok: false, msg: '本局已结束。' };
+    if (s.pending.length) return { ok: false, msg: '还有 ' + s.pending.length + ' 件未决之事，须先处置。' };
+
+    var rep = [];
+    var before = { lingmi: s.res.lingmi, lingshi: s.res.lingshi };
+
+    /* 1. 生产（按当月岗位） */
+    var lingmiGain = D.BUILDINGS[1].yield[s.buildings.field] + s.servants;
+    var farmSum = 0;
+    var lingshiGain = 2 + (s.veinMul ? Math.round(8 * s.veinMul) : 0);
+    Object.keys(s.trade).forEach(function (id) {
+      var sec = sectById(s, id);
+      lingshiGain += sec && sec.rel > -40 ? 6 : 3;
+    });
+    var caoyaoGain = 0, mucaiGain = 2 + Math.floor(s.servants / 2), kuangGain = 1 + Math.floor(s.servants / 3), swGain = 0, progTotal = 0;
+
+    s.disciples.forEach(function (d) {
+      if (d.role === '宗主') return;
+      if (d.health <= 0) { rep.push('· ' + d.name + '卧床，无产出。'); return; }
+      var eff = d.health < 40 ? 0.5 : 1;
+      var fatMul = talentMul(d, 'iron') ? 0.7 : 1;
+      var j = D.JOBS.find(function (x) { return x.id === d.job; }) || D.JOBS[6];
+
+      if (d.job === 'cultivate') {
+        var gain = 6 * D.BUILDINGS[3].mul[s.buildings.array] * APT_MUL[d.apt] * (1 + d.xin / 220);
+        if (s.policy === 'cultivate') gain *= 1.35;
+        if (s.policy === 'rest') gain *= 0.8;
+        gain *= eff;
+        d.prog += gain; progTotal += gain;
+      } else if (d.job !== 'rest' && d.job !== 'mission') {
+        d.prog += 1.2 * APT_MUL[d.apt] * eff;
+      }
+
+      if (d.job === 'farm') farmSum += Math.round(3 * (talentMul(d, 'farmMul') ? 1.4 : 1) * eff);
+      if (d.job === 'herb') caoyaoGain += Math.round((4 + d.apt * 1.2) * (talentMul(d, 'herbMul') ? 1.4 : 1) * eff);
+      if (d.job === 'mission') {
+        var lg = Math.round(ri(s, 7, 16) * D.BUILDINGS[5].mul[s.buildings.hall] * (s.policy === 'fortify' ? 0.75 : 1));
+        lingshiGain += lg;
+        if (chance(s, 0.08)) swGain += 1;
+        if (chance(s, 0.05 + s.buildings.hall * 0.015) && s.policy !== 'hide') {
+          var kk = pick(s, ['sword', 'dan', 'array', 'hidden']);
+          if (s.clues[kk] < 3) {
+            s.clues[kk] += 1;
+            rep.push('· ' + d.name + '外出带回一条「' + clueName(kk) + '」相关的传闻。');
+          }
+        }
+        var riskp = 0.3 - s.buildings.hall * 0.02;
+        if (chance(s, Math.max(0.08, riskp))) {
+          var amt = ri(s, 5, 16);
+          wound(s, d, amt);
+          rep.push('· ' + d.name + '在任务中负伤，伤势 ' + amt + '。');
+        }
+      }
+      if (d.job === 'build') { mucaiGain += 3; kuangGain += 2; s.buildHelp = Math.min(3, s.buildHelp + 1); }
+      if (d.job === 'patrol') { d.prog += 0.8; }
+
+      /* 疲劳 */
+      d.fatigue = clamp(d.fatigue + j.fatigue * fatMul, 0, 100);
+      if (d.job === 'rest') {
+        d.health = clamp(d.health + 6, 0, 100);
+        d.mood = clamp(d.mood + 6, 0, 100);
+      }
+      /* 过劳 */
+      if (d.fatigue > 78 && chance(s, 0.35)) {
+        var w = ri(s, 5, 14);
+        wound(s, d, w);
+        d.fatigue = clamp(d.fatigue - 15, 0, 100);
+        rep.push('· ' + d.name + '积劳成疾，' + (d.health <= 0 ? '倒下不起。' : '强撑着。') );
+      }
+      if (d.fatigue >= 100) d.health = clamp(d.health - 3, 0, 100);
+
+      /* 突破 */
+      if (d.prog >= D.levelNeed(d.level) && d.level < 12) {
+        tryBreak(s, d, rep);
+      }
+
+      /* 心情与忠诚 */
+      var want = 60;
+      if (s.res.lingshi < 10) want -= 8;
+      d.loyalty = clamp(d.loyalty + (d.mood > want ? 1 : -1) + (d.role === '宗主' ? 0 : 0), 0, 100);
+    });
+
+    /* 政策与灵田加成 */
+    lingmiGain += farmSum;
+    if (s.policy === 'rest') lingmiGain = Math.round(lingmiGain * 1.25);
+    if (s.plague > 0) lingmiGain = Math.round(lingmiGain * 0.5);
+    if (s.policy === 'alchemy') caoyaoGain = Math.round(caoyaoGain * 1.5);
+
+    s.res.lingmi += lingmiGain;
+    s.res.caoyao += caoyaoGain;
+    s.res.mucai += mucaiGain;
+    s.res.kuangshi += kuangGain;
+    s.res.lingshi += lingshiGain;
+    s.res.shengwang += swGain;
+
+    /* 2. 消耗 */
+    var eat = s.disciples.length + s.servants;
+    if (s.res.lingmi >= eat) {
+      s.res.lingmi -= eat;
+      rep.push('灵米：进 ' + lingmiGain + '，出 ' + eat + '，余 ' + Math.floor(s.res.lingmi) + '。');
+    } else {
+      var short = eat - s.res.lingmi;
+      s.res.lingmi = 0;
+      s.stats.famine++;
+      rep.push('灵米：进 ' + lingmiGain + '，仍需 ' + eat + '，缺 ' + Math.floor(short) + ' —— 断粮了。');
+      s.disciples.forEach(function (d) { d.mood -= 14; d.loyalty -= 5; d.health = clamp(d.health - 4, 0, 100); });
+      s.res.shengwang = Math.max(0, s.res.shengwang - 1);
+    }
+    /* 月例与维护 */
+    var stipend = 0;
+    s.disciples.forEach(function (d) { stipend += 1 + (d.level >= 10 ? 2 : 0); });
+    stipend += Math.floor(s.servants * 0.3);
+    var upkeep = 0;
+    for (var bk in s.buildings) upkeep += s.buildings[bk];
+    upkeep = Math.floor(upkeep / 2);
+    s.res.lingshi -= stipend + upkeep;
+    if (s.res.lingshi < 0) {
+      s.res.lingshi = 0;
+      s.disciples.forEach(function (d) { d.mood -= 7; d.loyalty -= 1; });
+      rep.push('⚠ 月例与维护发不足，弟子们夜里说话都压着声。');
+    } else {
+      rep.push('月例与山门维护：灵石 -' + (stipend + upkeep) + '（月例 ' + stipend + '，维护 ' + upkeep + '）。');
+    }
+    if (s.res.lingmi > 250) {
+      var ex = Math.floor((s.res.lingmi - 250) / 2);
+      s.res.lingmi -= ex * 2; s.res.lingshi += ex;
+      rep.push('余粮装车下山换钱：灵米 -' + ex * 2 + '，灵石 +' + ex + '。');
+    }
+    if (s.policy === 'cultivate') { s.res.lingshi -= 12; rep.push('聚灵兴修：灵石 -12。'); }
+    if (s.res.lingshi < 0) s.res.lingshi = 0;
+    if (s.tribute) {
+      var t = Math.round(s.tribute.amount / 12);
+      s.res.lingshi -= t;
+      rep.push('岁贡' + sectById(s, s.tribute.id).name + '：灵石 -' + t + '。');
+    }
+    if (s.policy === 'alchemy') {
+      var c = Math.round(s.res.caoyao * 0.06);
+      s.res.caoyao -= c;
+      if (c > 0) rep.push('丹火：草药耗损 ' + c + '。');
+    }
+    if (s.res.lingshi < 0) s.res.lingshi = 0;
+
+    /* 3. 弟子间仇怨 */
+    if (chance(s, 0.2) && s.disciples.length >= 3) {
+      var a = pick(s, s.disciples.filter(function (d) { return d.role !== '宗主'; }));
+      var b = pick(s, s.disciples.filter(function (d) { return d.role !== '宗主' && d.id !== (a && a.id); }));
+      if (a && b && !a.rival) { a.rival = b.id; b.rival = a.id; a.mood -= 8; b.mood -= 8; rep.push('· ' + a.name + '与' + b.name + '起了争执，此后不大说话。'); }
+    }
+
+    /* 4. 声望自然衰减 / 关注度 */
+    if (s.res.shengwang > 30) s.res.shengwang = Math.floor(s.res.shengwang * 0.99);
+    s.attention = Math.max(0, s.attention - 3);
+    if (s.res.shengwang > 60 && chance(s, 0.3)) { s.attention += 6; }
+
+    /* 5. 时疫、战事 */
+    if (s.plague > 0) s.plague--;
+
+    Object.keys(s.wars).forEach(function (id) {
+      var sec = sectById(s, id);
+      if (!sec) return;
+      if (chance(s, 0.22 + s.attention / 400)) {
+        var r = resolveWar(s, id);
+        rep.push('【战报】' + r.msg);
+        if (s.ended) return;
+      }
+    });
+
+    /* 6. 无人可用则山门自散 */
+    if (s.disciples.length <= 1 && s.month > 18) {
+      endGame(s, 'collapsed', '山上只剩下你和一个守门的老仆。灵田荒了，主殿的梁上落了灰。青岚宗没有被人灭，是自己散的。');
+      s.lastReport = rep.concat(['——山门无人，宗门自散。']);
+      return { ok: true, msg: s.lastReport.join('\n'), ended: true };
+    }
+
+    /* 7. 大宗关注 -> 索贡/偷袭概率 */
+    if (s.attention > 45 && chance(s, 0.25)) {
+      rep.push('· 有探子在墙外转了两圈。你的名字，被摆上了别人的案头。');
+      s.attention += 5;
+    }
+
+    /* 7. 结算报告 */
+    rep.unshift('【第 ' + yearOf(s.month) + ' 年 ' + monthOf(s.month) + ' 月 · 月报】');
+    if (lingmiGain - eat < 0) rep.push('⚠ 灵米吃紧：本月入不敷出，再撑不住就要断粮。');
+    var cap = caps(s);
+    if (s.disciples.length >= cap.min) {
+      rep.push('⚠ 人满：' + ({ main: '主殿编制', house: '居所', field: '灵米供养', guide: '导师指导' }[cap.bottleneck]) + '到了上限，收不下新人。');
+    }
+    var flav = pick(s, D.FLAVOR);
+    rep.push(flav);
+    s.lastReport = rep;
+    s.report = rep.slice();
+
+    /* 8. 推进月份 */
+    s.month++;
+    s.diploUsed = 0; s.exploreUsed = 0;
+    s.plague = Math.max(0, s.plague);
+
+    /* 9. 帝碑初鸣（第十年末） */
+    if (s.month === 120) {
+      var fin = D.EVENTS.find(function (e) { return e.id === 'finale'; });
+      s.pending.push({ ev: fin, pid: 'p' + (s.nextId++) });
+      rep.push('★ 后山崖壁裂开一道缝。天地自响一声钟——【帝碑初鸣】。');
+    } else if (s.month > 120) {
+      finish(s);
+      return { ok: true, msg: rep.join('\n'), ended: true };
+    } else {
+      rollEvents(s);
+    }
+    return { ok: true, msg: rep.join('\n') };
+  }
+
+  function tryBreak(s, d, rep) {
+    if (d.level >= 12) return;
+    var pg = 0.5 + d.xin * 0.004 + (d.apt - 2) * 0.06;
+    if (d.level >= 9) pg -= 0.12;
+    if (d.health < 50) pg -= 0.1;
+    pg = clamp(pg, 0.15, 0.95);
+    if (chance(s, pg)) {
+      d.level++;
+      d.prog = 0;
+      d.mood = clamp(d.mood + 12, 0, 100);
+      rep.push('· ' + d.name + '破境，入' + D.levelText(d.level) + '。');
+      addLog(s, d.name + '破境入' + D.levelText(d.level) + '。', 'break');
+    } else {
+      d.prog = Math.round(D.levelNeed(d.level) * 0.55);
+      d.breaks++;
+      var w = ri(s, 6, 16);
+      wound(s, d, w);
+      rep.push('· ' + d.name + '冲境失败，气机逆行，伤势 ' + w + '。');
+    }
+  }
+
+  /* ---------------- 结局 ---------------- */
+  function totalClues(s) { return s.clues.sword + s.clues.dan + s.clues.array + s.clues.hidden; }
+
+  function score(s) {
+    var sw = Math.min(100, s.res.shengwang);
+    var lv = 0;
+    s.disciples.forEach(function (d) { lv += d.level; });
+    var cl = totalClues(s);
+    var dip = Object.keys(s.allies).length * 2 + Object.keys(s.trade).length;
+    var bsum = 0;
+    for (var k in s.buildings) bsum += s.buildings[k];
+    var p = 0;
+    p += sw * 0.32;                                   /* 声望 */
+    p += Math.min(22, lv / 90 * 22);                  /* 弟子境界 */
+    p += Math.min(20, cl / 10 * 20);                  /* 帝统线索 */
+    p += Math.min(10, dip / 6 * 10);                  /* 外交网络 */
+    p += Math.min(14, (bsum - 6) / 16 * 14);          /* 山门规模 */
+    return Math.round(p * 10) / 10;
+  }
+
+  function qualified(s) {
+    var cl = totalClues(s);
+    var hasRealm = s.disciples.some(function (d) { return d.level >= 10; });
+    return cl >= 4 && s.res.shengwang >= 28 && hasRealm && score(s) >= 58;
+  }
+
+  function finish(s) {
+    var sc = score(s);
+    var tier;
+    if (s.finalChoice === 'claim' && qualified(s)) tier = 3;
+    else if (sc >= 68) tier = 2;
+    else if (s.finalChoice === 'watch' && qualified(s)) tier = 2;
+    else if (sc >= 60) tier = 2;
+    else if (sc >= 42) tier = 1;
+    else tier = 0;
+    var names = ['勉强自保', '地方小有名气', '不可忽视', '拿到帝统参与资格'];
+    endGame(s, 'normal', null, tier, names[tier], sc, totalClues(s));
+  }
+
+  function endGame(s, type, text, tier, tierName, sc, cl) {
+    s.ended = true;
+    s.ending = { type: type, text: text || '', tier: tier === undefined ? 0 : tier, tierName: tierName || '', score: sc || score(s), clues: cl || (s.clues.sword + s.clues.dan + s.clues.array + s.clues.hidden) };
+  }
+
+  function finaleChoice(s, idx) {
+    if (s.pending.length) return chooseOption(s, 0, idx);
+    return { ok: false, msg: '无此事' };
+  }
+
+  function advanceAfterFinale(s) {
+    if (!s.ended) finish(s);
+    return { ok: true };
+  }
+
+  /* ---------------- 情报 ---------------- */
+  function scout(s, sid) {
+    if (s.exploreUsed > 0) return { ok: false, msg: '本月已派过队伍。' };
+    if (s.res.lingshi < 12) return { ok: false, msg: '打探需 12 灵石做盘缠。' };
+    s.res.lingshi -= 12;
+    s.exploreUsed = 1;
+    var sec = sid ? sectById(s, sid) : null;
+    if (sec && sec.known < 2) {
+      sec.known = Math.min(2, sec.known + 1);
+      return { ok: true, msg: '探子回来了，带回' + sec.name + '的近况：' + (sec.known === 2 ? sec.desc : '只知道他们最近在收人、在囤药。') };
+    }
+    /* 随机揭开一家 */
+    var unknown = s.sects.filter(function (x) { return x.known === 0; });
+    if (unknown.length) {
+      var u = pick(s, unknown);
+      u.known = 1;
+      return { ok: true, msg: '探子在市集上听到风声：' + u.name + '——' + u.desc };
+    }
+    var k = pick(s, ['sword', 'dan', 'array', 'hidden']);
+    s.clues[k] += 1;
+    return { ok: true, msg: '没打听到大宗的事，倒是在旧书摊上翻到一页残卷（' + clueName(k) + ' 线索 +1）。' };
+  }
+
+  /* ---------------- 存档 ---------------- */
+  function save(s) { try { return JSON.stringify(s); } catch (e) { return null; } }
+  function load(str) { try { var o = JSON.parse(str); if (!o || !o.disciples) return null; return o; } catch (e) { return null; } }
+
+  /* ---------------- 导出 ---------------- */
+  return {
+    newGame: newGame, caps: caps, coreCount: coreCount, prodPreview: prodPreview, assignJob: assignJob,
+    upgradeCost: upgradeCost, upgrade: upgrade, setPolicy: setPolicy,
+    diplomacy: diplomacy, DIPLO: DIPLO, power: power, guard: guard,
+    explore: explore, scout: scout, chooseOption: chooseOption, endMonth: endMonth,
+    recruit: recruit, observeCandidate: observeCandidate, hire: hire,
+    addCandidate: addCandidate, save: save, load: load,
+    score: score, qualified: qualified, finish: finish, endGame: endGame,
+    advanceAfterFinale: advanceAfterFinale,
+    levelText: D.levelText, resName: resName, sectById: sectById,
+    yearOf: yearOf, monthOf: monthOf, rollEvents: rollEvents,
+    _rnd: rnd, _ri: ri, _chance: chance, _pick: pick
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = Core; }
+
+
+
+</script>
+<script>
+/* ============================================================
+   宗门志：七席空悬 —— 界面层
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var SAVE_KEY = 'qixi_kongxuan_v1';
+  var S = null;
+  var UI = { screen: 'title', tab: 'over', team: [], sheet: null, seed: '' };
+
+  /* ---------------- 小工具 ---------------- */
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
+    });
+  }
+  function N(n) { return Math.floor(n); }
+  function capCap(str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : ''; }
+
+  function qiText() {
+    var sc = Core.score(S);
+    if (sc >= 60 || S.res.shengwang >= 45) return '大盛';
+    if (sc >= 46 || S.res.shengwang >= 28) return '小吉';
+    if (sc >= 32) return '平稳';
+    return '衰微';
+  }
+
+  function xinWord(d) {
+    var v = d.xin;
+    if (v >= 80) return '定';
+    if (v >= 62) return '稳';
+    if (v >= 45) return '平';
+    if (v >= 30) return '躁';
+    return '戾';
+  }
+
+  function barClass(v, mid, low) {
+    if (v <= low) return 'low';
+    if (v <= mid) return 'mid';
+    return '';
+  }
+
+  function sect(id) { return Core.sectById(S, id); }
+
+  function knownLabel(k) {
+    return ['只闻其名', '略知一二', '了如指掌'][k] || '只闻其名';
+  }
+
+  /* ---------------- 存档 ---------------- */
+  function save() {
+    try { if (S) localStorage.setItem(SAVE_KEY, Core.save(S)); } catch (e) { }
+  }
+  function loadSave() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      return Core.load(raw);
+    } catch (e) { return null; }
+  }
+
+  /* ---------------- 渲染入口 ---------------- */
+  var mainEl = null;
+  function render() {
+    mainEl = document.getElementById('app');
+    if (!mainEl) mainEl = document.body;
+    var scroll = window.scrollY;
+    var html = '';
+    if (UI.screen === 'title') html = titleView();
+    else if (S && S.ended) html = endView();
+    else if (S) html = headerView() + tabsView() + '<div class="main">' + mainView() + '</div>' + barView() + sheetView();
+    mainEl.innerHTML = html;
+    if (UI.screen === 'game') window.scrollTo(0, Math.min(scroll, document.body.scrollHeight));
+  }
+
+  /* ---------------- 标题页 ---------------- */
+  function titleView() {
+    var hasSave = !!loadSave();
+    return '<div class="title-wrap">' +
+      '<div class="title-mark">十五年宗，七席空悬</div>' +
+      '<h1 class="title-main">宗门志</h1>' +
+      '<div class="title-sub">七 席 空 悬</div>' +
+      '<div class="title-desc">' +
+      '<p>上古七帝尽陨，七座帝座空悬。天下十五宗彼此制衡，王朝居中调停。</p>' +
+      '<p>你是一座破落山门的“宗门意志”——不亲自拔剑，只靠识人、经营、政策与外交，在暗流里把这一脉撑起来。</p>' +
+      '<p>一回合一个月，前十年为探底期。第十年冬，后山崖壁裂开，帝碑初鸣。</p>' +
+      '</div>' +
+      '<div class="title-actions">' +
+      '<button class="btn primary block" data-act="start">开 新 局</button>' +
+      (hasSave ? '<button class="btn block" data-act="continue">续 上 次</button>' : '') +
+      '</div>' +
+      '<div class="seed-row"><span>气数种子</span><input id="seedInput" type="text" placeholder="随机" maxlength="9"></div>' +
+      '<div class="seed-row" style="margin-top:8px"><span style="font-size:11px;color:var(--muted)">同一颗种子，同一座山门。</span></div>' +
+      '</div>';
+  }
+
+  /* ---------------- 头部 ---------------- */
+  function resItem(k, name, warn) {
+    return '<div class="res-item' + (warn ? ' warn' : '') + '">' + name + '<b>' + N(S.res[k]) + '</b></div>';
+  }
+  function headerView() {
+    return '<div class="hdr">' +
+      '<div class="hdr-top">' +
+      '<div><div class="sect-name">' + esc(S.sectName) + '</div>' +
+      '<div class="sect-date">第 ' + Core.yearOf(S.month) + ' 年 · ' + Core.monthOf(S.month) + ' 月</div></div>' +
+      '<div class="qi">气运 · ' + qiText() + '<small>弟子 ' + S.disciples.length + ' / ' + Core.caps(S).min + '</small></div>' +
+      '</div>' +
+      '<div class="res">' +
+      resItem('lingshi', '灵石') + resItem('lingmi', '灵米') + resItem('caoyao', '草药') +
+      resItem('mucai', '木材') + resItem('kuangshi', '矿石') + resItem('shengwang', '声望') +
+      '</div></div>';
+  }
+
+  /* ---------------- 页签 ---------------- */
+  var TABS = [['over', '概览'], ['disc', '弟子'], ['sect', '山门'], ['diplo', '外交'], ['exp', '秘境'], ['log', '宗门志']];
+  function tabsView() {
+    return '<div class="tabs">' + TABS.map(function (t) {
+      return '<div class="tab' + (UI.tab === t[0] ? ' on' : '') + '" data-act="tab:' + t[0] + '">' + t[1] +
+        (t[0] === 'over' && S.pending.length ? '<span class="dot"></span>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------------- 底栏 ---------------- */
+  function barView() {
+    var tip;
+    if (S.pending.length) tip = '尚有 <b>' + S.pending.length + '</b> 件待决之事';
+    else {
+      var pv = Core.prodPreview(S);
+      tip = '灵米 进 <b>' + pv.lingmi + '</b> · 出 <b>' + pv.consume + '</b> · 灵石 <b>' + (pv.lingshi >= 0 ? '+' : '') + pv.lingshi + '</b>';
+    }
+    return '<div class="bar"><div class="bar-info">' + tip + '</div>' +
+      '<button class="btn primary" data-act="endmonth"' + (S.pending.length ? ' disabled' : '') + '>结束本月</button></div>';
+  }
+
+  /* ---------------- 主区 ---------------- */
+  function mainView() {
+    if (UI.tab === 'disc') return discView();
+    if (UI.tab === 'sect') return sectView();
+    if (UI.tab === 'diplo') return diploView();
+    if (UI.tab === 'exp') return expView();
+    if (UI.tab === 'log') return logView();
+    return overView();
+  }
+
+  /* ---- 概览 ---- */
+  function overView() {
+    var h = '';
+    if (S.pending.length) {
+      h += '<div class="sec-h"><span class="sec-t">待决之事</span><span class="sec-n">' + S.pending.length + ' 件</span></div>';
+      S.pending.forEach(function (p, i) {
+        h += '<div class="card ev"><div class="ev-t">' + esc(p.ev.title) + '</div>' +
+          '<div class="ev-x">' + esc(p.ev.text) + '</div><div class="opts">';
+        p.ev.opts.forEach(function (o, j) {
+          h += '<button class="opt" data-act="opt:' + i + ':' + j + '">' +
+            '<div class="opt-l">' + esc(o.label) + '</div>' +
+            (o.hint ? '<div class="opt-h">' + esc(o.hint) + '</div>' : '') + '</button>';
+        });
+        h += '</div></div>';
+      });
+    }
+
+    h += '<div class="sec-h"><span class="sec-t">上月月报</span><span class="sec-n">第 ' + Core.yearOf(Math.max(1, S.month - 1)) + ' 年</span></div>';
+    h += '<div class="card report">' + (S.lastReport || []).map(function (l) {
+      var cls = /^(⚠|★|ψ)/.test(l) ? ' warnline' : '';
+      return '<p class="' + cls.trim() + '">' + esc(l) + '</p>';
+    }).join('') + '</div>';
+
+    /* 政策 */
+    h += '<div class="sec-h"><span class="sec-t">宗门政策</span><span class="sec-n">' +
+      (S.month < S.policyLock ? '可更换还需 ' + (S.policyLock - S.month) + ' 月' : '本季可换一次') + '</span></div>';
+    var cur = DATA.POLICIES.find(function (p) { return p.id === S.policy; });
+    h += '<div class="card accent"><div><span class="nm">' + cur.name + '</span><span class="tag gold">施行中</span></div>' +
+      '<div class="li" style="margin-top:6px">' + cur.desc + '</div></div>';
+
+    var locked = S.month < S.policyLock;
+    h += '<div class="card"><div class="jobs">' + DATA.POLICIES.map(function (p) {
+      if (p.id === S.policy) return '';
+      return '<button class="chip" data-act="policy:' + p.id + '"' + (locked ? ' disabled' : '') + '>' + p.name + '</button>';
+    }).join('') + '</div>' +
+      '<div class="li" style="margin-top:8px">政策利弊共存，每三月只能更换一次；换来的是这一季的活法。</div></div>';
+
+    /* 本月情势 */
+    var pv = Core.prodPreview(S);
+    var cap = Core.caps(S);
+    var bn = { main: '主殿编制', house: '居所', field: '灵米供养', guide: '导师指导' }[cap.bottleneck];
+    h += '<div class="sec-h"><span class="sec-t">山门情势</span></div>';
+    h += '<div class="card">' +
+      '<div class="li">战力 <span class="gold">' + Core.power(S) + '</span> · 护山 <span class="gold">' + Core.guard(S) + '</span></div>' +
+      '<div class="li">人手上限 <span class="gold">' + cap.min + '</span>（卡在：' + bn + '）</div>' +
+      '<div class="li">灵米供养 上限 <span class="gold">' + cap.food + '</span> · 月耗 ' + pv.consume + '</div>' +
+      '<div class="li">' + (pv.fert >= 0 ? '粮食尚有余裕。' : '粮食吃紧，需加人耕作或扩灵田。') + '</div>' +
+      '<div class="line"></div>' +
+      '<div class="li muted">' + (S.attention > 20 ? '山门近来被人盯着，行事要收着些。' : '山门冷清，还没人把你放在眼里。') + '</div>' +
+      '</div>';
+    return h;
+  }
+
+  /* ---- 弟子 ---- */
+  function discView() {
+    var cap = Core.caps(S);
+    var h = '<div class="sec-h"><span class="sec-t">弟子名册</span><span class="sec-n">' + S.disciples.length + ' / ' + cap.min + '</span></div>';
+
+    if (S.candidates.length) {
+      h += '<div class="sec-h"><span class="sec-t" style="font-size:13px">投奔者</span><span class="sec-n">看清一个人，比多一个人重要</span></div>';
+      S.candidates.forEach(function (c, i) {
+        h += '<div class="card accent">' +
+          '<div class="dc-top"><div><span class="nm">' + esc(c.name) + '</span>' +
+          '<span class="tag">' + Core.levelText(c.level) + '</span>' +
+          '<span class="tag">' + c.gender + ' · ' + c.age + '岁</span></div>' +
+          '<div class="muted small">' + esc(c.origin) + '</div></div>' +
+          '<div class="li">表面性情：' + c.personality + '——' + (DATA.PERS_DESC[c.personality] || '') + '</div>' +
+          '<div class="li">旁人传闻：' + esc(c.rumor) + '</div>' +
+          '<div class="li red">一眼可见：' + esc(c.flaw) + '</div>' +
+          (c.hints || []).map(function (t) { return '<div class="li gold">· ' + esc(t) + '</div>'; }).join('') +
+          '<div class="li muted">资质、心性、天赋、忠诚，都要进门之后才慢慢看得到。</div>' +
+          '<div class="jobs">' +
+          '<button class="chip" data-act="observe:' + i + '">观察（' + (c.obs || 0) + '/2）</button>' +
+          '<button class="chip on" data-act="recruit:' + i + '">收下' + (c.fee ? '（' + c.fee + ' 灵石）' : '') + '</button>' +
+          '<button class="chip" data-act="reject:' + i + '">打发走</button>' +
+          '</div></div>';
+      });
+    } else {
+      var cp = Core.caps(S), full = Core.coreCount(S) >= cp.min;
+      h += '<div class="card"><div class="li">' + (full
+        ? '山门已经站满了（' + Core.coreCount(S) + '/' + cp.min + '）。想再添人，先去「山门」把主殿、居所或灵田升上去。'
+        : '这个月没有人在山门外等。想多点人来，可以行「广收门徒」，或多攒些声望。') + '</div></div>';
+    }
+    h += '<div class="card"><div class="li muted">三种来路：投奔（成本最低、底细最浅）、弟子引荐（背景清楚、可能带旧事）、延请客卿（能立刻补位、忠诚偏低）。</div>' +
+      '<div class="jobs" style="margin-top:10px"><button class="chip" data-act="hire">延请客卿（定金 25 灵石）</button></div></div>';
+
+    h += '<div class="sec-h"><span class="sec-t">核心弟子</span></div>';
+    S.disciples.forEach(function (d) { h += dCard(d); });
+    return h;
+  }
+
+  function dCard(d) {
+    var isMaster = d.role === '宗主';
+    var xinKnown = d.known.xin || (S.month - (d.join || 1) >= 9);
+    var talKnown = d.known.talents || (S.month - (d.join || 1) >= 6);
+    var tags = '<span class="tag gold">' + DATA.APT[d.apt - 1].name + '</span>' +
+      '<span class="tag">' + d.personality + '</span>' +
+      '<span class="tag">' + d.path + '道</span>' +
+      (xinKnown ? '<span class="tag green">心性 ' + xinWord(d) + '</span>' : '<span class="tag">心性未明</span>');
+    if (talKnown) {
+      d.talents.forEach(function (t) { tags += '<span class="tag green">' + t.name + '</span>'; });
+    }
+    if (d.hidden && (d.known.hidden || d.exposed)) tags += '<span class="tag red">' + d.hidden.name + '</span>';
+    if (d.rival) {
+      var r = S.disciples.find(function (x) { return x.id === d.rival; });
+      if (r) tags += '<span class="tag red">与' + r.name + '不睦</span>';
+    }
+
+    var h = '<div class="card dc">' +
+      '<div class="dc-top"><div><span class="nm">' + esc(d.name) + '</span>' +
+      (isMaster ? '<span class="tag gold">宗主</span>' : '') +
+      '<span class="tag">' + Core.levelText(d.level) + '</span>' +
+      (d.health <= 0 ? '<span class="tag red">伤重</span>' : '') + '</div>' +
+      '<div class="muted small">' + d.age + '岁 · ' + esc(d.origin) + '</div></div>' +
+      '<div class="li" style="margin-top:4px">' + tags + '</div>';
+
+    if (!isMaster) {
+      h += '<div class="bars">' +
+        barCell('疲劳', d.fatigue, 100, 70, 85) +
+        barCell('伤势', 100 - d.health, 100, 55, 80) +
+        barCell('忠诚', d.loyalty, 100, 30, 50) +
+        '</div>';
+    } else {
+      h += '<div class="li muted">宗门意志，不列职役，不为锋镝。</div>';
+    }
+
+    if (d.health <= 0) h += '<div class="li red">伤势未愈，无法任事。安排「休养疗伤」。</div>';
+
+    if (!isMaster) {
+      h += '<div class="jobs">' + DATA.JOBS.map(function (j) {
+        return '<button class="chip' + (d.job === j.id ? ' on' : '') + '" data-act="job:' + d.id + ':' + j.id + '">' + j.name + '</button>';
+      }).join('') + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function barCell(name, v, max, mid, low) {
+    var pct = Math.max(0, Math.min(100, v / max * 100));
+    return '<div class="bar-i">' + name + ' ' + N(v) +
+      '<div class="bar-t"><div class="bar-f ' + barClass(v, mid, low) + '" style="width:' + pct + '%"></div></div></div>';
+  }
+
+  /* ---- 山门 ---- */
+  function sectView() {
+    var cap = Core.caps(S);
+    var h = '<div class="sec-h"><span class="sec-t">编制与供养</span><span class="sec-n">四项取最低</span></div>';
+    h += '<div class="card">' +
+      capRow('主殿编制', cap.main, 'main') +
+      capRow('居所容量', cap.house, 'house') +
+      capRow('灵米供养', cap.food, 'field') +
+      capRow('导师指导', cap.guide, 'guide') +
+      '<div class="line"></div>' +
+      '<div class="li">杂役 <span class="gold">' + S.servants + '</span> 名（不列编制，吃粮、出工、砍柴采石）</div>' +
+      '<div class="li">当前可用上限 <span class="gold">' + cap.min + '</span>，瓶颈在' +
+      ({ main: '主殿编制', house: '居所', field: '灵米供养', guide: '导师指导' }[cap.bottleneck]) + '。</div>' +
+      '</div>';
+
+    h += '<div class="sec-h"><span class="sec-t">山门营造</span><span class="sec-n">协助建设可减一成耗费</span></div>';
+    h += '<div class="card">';
+    DATA.BUILDINGS.forEach(function (b) {
+      var lv = S.buildings[b.id];
+      var max = lv >= b.max;
+      var cost = Core.upgradeCost(S, b.id);
+      var afford = cost && Object.keys(cost).every(function (k) { return S.res[k] >= cost[k]; });
+      var eff = '';
+      if (b.id === 'main' || b.id === 'house') eff = '容纳 ' + b.cap[lv];
+      if (b.id === 'field') eff = '月产灵米 ' + b.yield[lv];
+      if (b.id === 'array') eff = '修炼 ×' + b.mul[lv] + ' · 护山 ' + (lv * 2.2).toFixed(1);
+      if (b.id === 'train') eff = '战力 ×' + b.mul[lv];
+      if (b.id === 'hall') eff = '任务收益 ×' + b.mul[lv];
+      h += '<div class="bd"><div><div class="bd-n">' + b.name + ' <span class="tag">Lv.' + lv + '</span></div>' +
+        '<div class="bd-d">' + b.desc + '<br>当前：' + eff + '</div>' +
+        (max ? '' : '<div class="bd-d gold">下级：' + costText(cost) + '</div>') + '</div>' +
+        '<div class="bd-b">' + (max ?
+          '<span class="tag">已至本版上限</span>' :
+          '<button class="btn" data-act="upgrade:' + b.id + '"' + (afford ? '' : ' disabled') + '>扩建</button>') +
+        '</div></div>';
+    });
+    h += '</div>';
+
+    h += '<div class="card"><div class="li muted">第一版核心弟子上限 16 人。主殿、居所、灵田、导师四项，任何一项短了都收不下人。</div></div>';
+    return h;
+  }
+
+  function capRow(name, val, key) {
+    var cap = Core.caps(S);
+    var isBn = cap.bottleneck === key;
+    return '<div class="li" style="display:flex;justify-content:space-between">' +
+      '<span' + (isBn ? ' class="gold"' : '') + '>' + name + (isBn ? ' · 瓶颈' : '') + '</span>' +
+      '<span' + (isBn ? ' class="gold"' : '') + '>' + val + '</span></div>';
+  }
+
+  function costText(c) {
+    return Object.keys(c).map(function (k) { return Core.resName(k) + ' ' + c[k]; }).join(' · ');
+  }
+
+  /* ---- 外交 ---- */
+  function diploView() {
+    var h = '<div class="sec-h"><span class="sec-t">十五宗</span><span class="sec-n">' +
+      (S.diploUsed ? '本月外交已用' : '本月可行动一次') + '</span></div>';
+    var list = S.sects.slice().sort(function (a, b) { return b.tier - a.tier || b.power - a.power; });
+    var knownN = list.filter(function (x) { return x.known >= 1; }).length;
+    if (knownN < list.length) {
+      h += '<div class="card"><div class="li muted">天下十五宗，眼下你能叫出名字、说清底细的只有 ' + knownN +
+        ' 家。其余的还没进你的耳朵——派探子、通商、或是等它们自己找上门。</div></div>';
+    }
+    list.forEach(function (x) {
+      var k = x.known;
+      h += '<div class="dp">' +
+        '<div class="dp-t"><div class="dp-n">' + esc(x.name) +
+        '<span class="tag">' + knownLabel(k) + '</span></div>' +
+        '<div class="dp-m">' + (k >= 2 ? '实力 ' + Math.round(x.power) : (k === 1 ? '实力不详' : '')) + '</div></div>';
+      if (k >= 2) {
+        h += '<div class="dp-d">' + esc(x.desc) + '</div>' +
+          '<div class="dp-m">' + esc(x.stance) + ' · 所图：' + esc(x.goal) + '<br>' + esc(x.leader) + '</div>';
+      } else if (k === 1) {
+        h += '<div class="dp-d">听来的话：' + esc(x.stance) + '，据说' + esc(x.goal) + '。别的都说不上来。</div>';
+      } else {
+        h += '<div class="dp-d">只闻其名。山门朝哪开、吃哪口饭，一概不知。</div>';
+      }
+      if (k >= 1) {
+        h += '<div class="rel-wrap"><div class="rel-f" style="width:' + Math.min(50, Math.abs(x.rel) / 2) + '%;' +
+          (x.rel < 0 ? 'left:auto;right:50%;background:var(--red)' : '') + '"></div></div>' +
+          '<div class="dp-m">关系 ' + Math.round(x.rel) + (x.tags.length ? ' · ' + x.tags.join(' · ') : '') + '</div>';
+      }
+      var acts = Core.DIPLO.map(function (a) {
+        var dis = S.diploUsed > 0 || k === 0 || (a.id === 'peace' && !S.wars[x.id]);
+        return '<button class="chip" data-act="diplo:' + x.id + ':' + a.id + '"' + (dis ? ' disabled' : '') + '>' + a.name + '</button>';
+      }).join('');
+      h += '<div class="acts">' + acts +
+        (k < 2 ? '<button class="chip" data-act="scout:' + x.id + '"' + (S.exploreUsed ? ' disabled' : '') + '>派人打探</button>' : '') +
+        '</div>';
+      if (S.wars[x.id]) h += '<div class="dp-m red" style="margin-top:6px">交战之中。</div>';
+      if (S.trade[x.id]) h += '<div class="dp-m green" style="margin-top:6px">通商中，月月有进项。</div>';
+      if (S.allies[x.id]) h += '<div class="dp-m green" style="margin-top:6px">盟约在身。</div>';
+      h += '</div>';
+    });
+    return h;
+  }
+
+  /* ---- 秘境 ---- */
+  function expView() {
+    var h = '<div class="sec-h"><span class="sec-t">帝统线索</span><span class="sec-n">七席之中，四线可循</span></div>';
+    var total = S.clues.sword + S.clues.dan + S.clues.array + S.clues.hidden;
+    h += '<div class="card">' +
+      [['sword', '剑'], ['dan', '丹'], ['array', '阵'], ['hidden', '隐']].map(function (c) {
+        var dots = '';
+        for (var i = 0; i < 3; i++) dots += '<div class="dot-i' + (S.clues[c[0]] > i ? ' on' : '') + '"></div>';
+        return '<div class="clue-row"><div class="clue-name">' + c[1] + '</div><div class="dots">' + dots + '</div>' +
+          '<div class="muted small">' + S.clues[c[0]] + ' / 3</div></div>';
+      }).join('') +
+      '<div class="line"></div>' +
+      '<div class="li">已得线索 <span class="gold">' + total + '</span> 条。第十年冬【帝碑初鸣】之后，够不够格入场，就看这些。</div>' +
+      '<div class="li muted">兽、冥、镇三线只在传闻里出现过，本版不开放。</div>' +
+      '</div>';
+
+    h += '<div class="sec-h"><span class="sec-t">可用之地</span><span class="sec-n">' + (S.exploreUsed ? '本月已派队' : '本月可派一队') + '</span></div>';
+
+    h += '<div class="card">' +
+      '<div class="place"><div class="nm">灵药谷</div><div class="big-num">药</div></div>' +
+      '<div class="li">谷口守阵松了，散修成群往里闯。草药多，守不住的人也多。</div>' +
+      '<div class="li muted">收获：草药、丹道残页；风险：跌伤，撞见别宗队伍。</div>' +
+      '</div>';
+
+    h += '<div class="card' + (S.places.ancient ? '' : '') + '">' +
+      '<div class="place"><div class="nm">古修遗府</div><div class="big-num">' + (S.places.ancient ? '启' : '封') + '</div></div>' +
+      '<div class="li">' + (S.places.ancient ? '石门上的星图还在流转，门缝里有暖风。' : '你还没找到入口。或可从事件、探查里寻出端倪。') + '</div>' +
+      '<div class="li muted">收获：灵石、功法残卷（剑/阵/隐线索）；风险：阵伤，遭遇他宗。</div>' +
+      '</div>';
+
+    h += '<div class="sec-h"><span class="sec-t">组队</span><span class="sec-n">最多三人</span></div>';
+    h += '<div class="card"><div class="jobs">' + S.disciples.filter(function (d) { return d.role !== '宗主'; }).map(function (d) {
+      var on = UI.team.indexOf(d.id) >= 0;
+      return '<button class="chip' + (on ? ' on' : '') + '" data-act="team:' + d.id + '">' + d.name +
+        '<span class="muted"> ' + Core.levelText(d.level) + '</span></button>';
+    }).join('') + '</div>' +
+      '<div class="jobs" style="margin-top:10px">' +
+      '<button class="btn" data-act="explore:herb"' + (S.exploreUsed || !UI.team.length ? ' disabled' : '') + '>派往灵药谷</button>' +
+      '<button class="btn" data-act="explore:ancient"' + (S.exploreUsed || !UI.team.length || !S.places.ancient ? ' disabled' : '') + '>派往遗府</button>' +
+      '</div>' +
+      '<div class="line"></div>' +
+      '<div class="li">战力 <span class="gold">' + Core.power(S) + '</span> · 护山 <span class="gold">' + Core.guard(S) + '</span></div>' +
+      '<div class="li muted">队伍战力、任务堂等级、气运共同决定这一趟的成色。</div>' +
+      '<div class="jobs" style="margin-top:10px"><button class="chip" data-act="scout:_"' + (S.exploreUsed ? ' disabled' : '') + '>另派探子打探（12 灵石）</button></div>' +
+      '</div>';
+    return h;
+  }
+
+  /* ---- 宗门志 ---- */
+  function logView() {
+    var h = '<div class="sec-h"><span class="sec-t">宗门志</span><span class="sec-n">永久记录</span></div>';
+    h += '<div class="card">';
+    if (!S.log.length) h += '<div class="li muted">还没有值得记的事。</div>';
+    S.log.slice(0, 60).forEach(function (l) {
+      h += '<div class="log-i"><div class="log-d">第 ' + l.y + ' 年 ' + l.mn + ' 月</div>' + esc(l.text) + '</div>';
+    });
+    h += '</div>';
+
+    h += '<div class="sec-h"><span class="sec-t">这一局</span></div>';
+    h += '<div class="card">' +
+      '<div class="li">收徒 ' + S.stats.recruits + ' 人 · 经历事件 ' + S.stats.events + ' 件</div>' +
+      '<div class="li">战事 ' + S.stats.wars + ' 次 · 胜 ' + S.stats.wins + ' 次 · 负伤 ' + S.stats.hurt + ' 次' +
+      (S.stats.deaths ? ' · 殁 ' + S.stats.deaths + ' 人' : '') + '</div>' +
+      '<div class="li">气象分 ' + Core.score(S) + ' · 线索 ' + (S.clues.sword + S.clues.dan + S.clues.array + S.clues.hidden) + ' 条</div>' +
+      '<div class="line"></div>' +
+      '<div class="li muted">进度自动保存在本机。换手机、清缓存都会丢，重要局请自行截图留档。</div>' +
+      '<div class="jobs" style="margin-top:10px">' +
+      '<button class="chip" data-act="newgame">重开一局</button>' +
+      '<button class="chip" data-act="finishEarly">直接看结局</button>' +
+      '</div></div>';
+    return h;
+  }
+
+  /* ---------------- 弹层 ---------------- */
+  function sheetView() {
+    if (!UI.sheet) return '';
+    return '<div class="mask" data-act="closesheet"><div class="sheet" data-act="noop">' +
+      '<div class="sh-t">' + esc(UI.sheet.title) + '</div>' +
+      '<div class="sh-x">' + esc(UI.sheet.text) + '</div>' +
+      (UI.sheet.confirm
+        ? '<div style="margin-top:16px;display:flex;gap:10px">' +
+          '<button class="btn ghost" style="flex:1" data-act="closesheet">再想想</button>' +
+          '<button class="btn primary" style="flex:1" data-act="doFinish">就此收局</button></div>'
+        : '<div style="margin-top:18px"><button class="btn primary block" data-act="closesheet">知 道 了</button></div>') +
+      '</div></div>';
+  }
+  function openSheet(title, text) { UI.sheet = { title: title, text: text }; render(); }
+
+  /* ---------------- 结局 ---------------- */
+  function endView() {
+    var e = S.ending || { tierName: '未名', score: 0, clues: 0 };
+    var tierNames = ['勉强自保', '地方小有名气', '不可忽视', '拿到帝统参与资格'];
+    var text;
+    if (e.type === 'normal') {
+      var allies = Object.keys(S.allies).length;
+      text = '第十年冬的那声钟响过之后，天下十五宗的门都开了一条缝。你站在殿前，回头看了一眼这十年。\n\n' +
+        '宗门志上记着 ' + S.log.length + ' 条事：' + S.stats.recruits + ' 个被你收进门的人，' +
+        (allies ? allies + ' 纸盟约，' : '一纸盟约也没有，') +
+        S.stats.hurt + ' 次负伤' + (S.stats.deaths ? '，' + S.stats.deaths + ' 座新坟' : '') + '。\n\n' +
+        '这座十五宗里最破的山门，如今' + (e.tier >= 2 ? '已经让人不敢当面叫出“青岚”两个字。' : e.tier === 1 ? '在山下几十里内有了名字。' : '还站着，还没有散。') +
+        '\n\n前十年只是一层底。帝碑之后，才是真正难走的那段路。';
+    } else {
+      text = e.text || '';
+    }
+    var ach = achievementRows();
+    var h = '<div class="end-wrap">' +
+      '<div class="end-mark">' + (e.type === 'normal' ? '第 十 年 · 帝 碑 初 鸣' : '本 局 终 了') + '</div>' +
+      '<div class="end-title">' + esc(S.sectName) + '</div>' +
+      '<div class="end-tier">' + esc(e.tierName || tierNames[e.tier || 0]) + '</div>' +
+      '<div class="end-text">' + esc(text) + '</div>' +
+      '<div class="end-grid">' +
+      cell(N(e.score || 0), '气象') + cell(S.disciples.length, '门人') +
+      cell(e.clues || 0, '帝统线索') + cell(N(S.res.shengwang), '声望') +
+      cell(Object.keys(S.allies).length, '盟约') + cell(N(S.res.lingshi), '余财') +
+      '</div>' +
+      '<div class="sec-h" style="text-align:left"><span class="sec-t">宗门里程碑</span></div>' +
+      '<div style="text-align:left">' + ach + '</div>' +
+      '<div class="title-actions" style="margin-top:22px">' +
+      '<button class="btn primary block" data-act="newgame">再 开 一 局</button>' +
+      '<button class="btn ghost block" data-act="backtitle">回 到 标 题</button>' +
+      '</div></div>';
+    return h;
+  }
+
+  function achievementRows() {
+    var rows = [
+      ['自给自足', S.stats.famine === 0 && Core.yearOf(S.month) >= 3, '十年没断过粮'],
+      ['识人翻盘', S.disciples.some(function (d) { return d.apt <= 2 && d.level >= 10; }), '资质平平者撑起了山门'],
+      ['外交破局', Object.keys(S.allies).length > 0 || Object.keys(S.trade).length >= 2, '不靠开战保住过东西'],
+      ['登上台面', (S.ending.tier || 0) === 3, '帝碑前有你一席']
+    ];
+    return rows.map(function (r) {
+      return '<div class="li" style="display:flex;justify-content:space-between;border-bottom:1px dashed rgba(255,255,255,0.06);padding:7px 0">' +
+        '<span' + (r[1] ? ' class="gold"' : ' class="muted"') + '>' + (r[1] ? '✓ ' : '— ') + r[0] + '</span>' +
+        '<span class="muted small">' + r[2] + '</span></div>';
+    }).join('');
+  }
+  function cell(v, name) { return '<div class="end-cell"><b>' + v + '</b><span>' + name + '</span></div>'; }
+
+  /* ---------------- 动作 ---------------- */
+  function handle(act) {
+    var p = act.split(':');
+    var cmd = p[0];
+
+    if (cmd === 'noop') return;
+
+    if (cmd === 'start') {
+      var seedStr = (document.getElementById('seedInput') || {}).value || '';
+      var seed = parseInt((seedStr || '').replace(/\D/g, ''), 10);
+      if (!seed || isNaN(seed)) seed = Math.floor(Math.random() * 999999999);
+      S = Core.newGame({ seed: seed });
+      UI.screen = 'game'; UI.tab = 'over'; UI.team = []; UI.sheet = null;
+      save(); render(); return;
+    }
+    if (cmd === 'continue') {
+      var st = loadSave();
+      if (!st) { openSheet('没有存档', '这台机器上没有找到上一局。'); return; }
+      S = st; UI.screen = 'game'; UI.tab = 'over'; UI.team = []; UI.sheet = null;
+      render(); return;
+    }
+    if (cmd === 'newgame') {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+      S = null; UI.screen = 'title'; UI.sheet = null; render(); return;
+    }
+    if (cmd === 'backtitle') { UI.screen = 'title'; UI.sheet = null; render(); return; }
+    if (cmd === 'closesheet') { UI.sheet = null; render(); return; }
+    if (cmd === 'tab') { UI.tab = p[1]; render(); return; }
+
+    if (!S || S.ended) return;
+
+    if (cmd === 'job') {
+      var r1 = Core.assignJob(S, p[1], p[2]);
+      if (!r1.ok) openSheet('不行', r1.msg); else { save(); render(); }
+      return;
+    }
+    if (cmd === 'observe') {
+      var r2 = Core.observeCandidate(S, parseInt(p[1], 10));
+      save(); openSheet(r2.ok ? '你在看什么' : '看不下去了', r2.msg); return;
+    }
+    if (cmd === 'recruit') {
+      var r3 = Core.recruit(S, parseInt(p[1], 10));
+      save(); if (r3.ok) openSheet('入门', r3.msg); else openSheet('收不下', r3.msg); return;
+    }
+    if (cmd === 'reject') {
+      S.candidates.splice(parseInt(p[1], 10), 1);
+      save(); render(); return;
+    }
+    if (cmd === 'hire') {
+      var rh = Core.hire(S);
+      save();
+      if (rh.ok) openSheet('延请客卿', rh.msg);
+      else openSheet('请不动', rh.msg);
+      return;
+    }
+    if (cmd === 'upgrade') {
+      var r4 = Core.upgrade(S, p[1]);
+      save(); openSheet('营造', r4.msg); return;
+    }
+    if (cmd === 'policy') {
+      var r5 = Core.setPolicy(S, p[1]);
+      save(); openSheet('定策', r5.msg); return;
+    }
+    if (cmd === 'diplo') {
+      var r6 = Core.diplomacy(S, p[1], p[2]);
+      save(); openSheet('外交 · ' + (sect(p[1]) ? sect(p[1]).name : ''), r6.msg); return;
+    }
+    if (cmd === 'scout') {
+      var r7 = Core.scout(S, p[1] === '_' ? null : p[1]);
+      save(); openSheet('探子回报', r7.msg); return;
+    }
+    if (cmd === 'team') {
+      var idx = UI.team.indexOf(p[1]);
+      if (idx >= 0) UI.team.splice(idx, 1);
+      else if (UI.team.length < 3) UI.team.push(p[1]);
+      else { openSheet('人多反招眼', '最多带三个人。'); }
+      render(); return;
+    }
+    if (cmd === 'explore') {
+      var r8 = Core.explore(S, p[1], UI.team);
+      save();
+      if (r8.ok) { UI.team = []; openSheet('队伍归来', r8.msg); }
+      else openSheet('走不了', r8.msg);
+      return;
+    }
+    if (cmd === 'opt') {
+      var r9 = Core.chooseOption(S, parseInt(p[1], 10), parseInt(p[2], 10));
+      save();
+      if (r9.ok) openSheet('结果', r9.msg); else openSheet('已过', r9.msg);
+      return;
+    }
+    if (cmd === 'endmonth') {
+      var r10 = Core.endMonth(S);
+      save();
+      if (!r10.ok) { openSheet('还不能结算', r10.msg); return; }
+      if (S.ended) { UI.sheet = null; render(); return; }
+      openSheet('结算 · 第 ' + Core.yearOf(S.month - 1) + ' 年 ' + Core.monthOf(S.month - 1) + ' 月', r10.msg);
+      return;
+    }
+    if (cmd === 'finishEarly') {
+      UI.sheet = {
+        title: '提前收局',
+        text: '要现在结账吗？这一局的结局会按你目前的气象评。\n\n此操作不可撤回。',
+        confirm: true
+      };
+      render();
+      return;
+    }
+    if (cmd === 'doFinish') {
+      Core.finish(S);
+      UI.sheet = null; save(); render(); return;
+    }
+    if (cmd === 'closefinish') { UI.sheet = null; render(); return; }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'noop') return;
+    handle(act);
+  });
+
+  function devAdvance() {
+    var safe = 0;
+    while (S.pending.length && safe++ < 10) Core.chooseOption(S, 0, 0);
+    var pv = Core.prodPreview(S);
+    var i = 0;
+    S.disciples.forEach(function (d) {
+      if (d.role === '宗主') return;
+      var job = 'cultivate';
+      if (d.fatigue > 60 || d.health < 45) job = 'rest';
+      else if (pv.fert < 2 && i === 1) job = 'farm';
+      else if (i === 0) job = 'mission';
+      else if (i === 2) job = 'herb';
+      Core.assignJob(S, d.id, job);
+      i++;
+    });
+    if (S.candidates.length && S.disciples.length < Core.caps(S).min) Core.recruit(S, 0);
+    ['field', 'main', 'house', 'hall', 'array'].forEach(function (b) {
+      var c = Core.upgradeCost(S, b);
+      if (c && Object.keys(c).every(function (k) { return S.res[k] >= c[k]; })) Core.upgrade(S, b);
+    });
+    S.pending = [];
+    Core.endMonth(S);
+    save();
+  }
+
+  if (/[?&]go=1/.test(location.search)) {
+    handle('start');
+    var tabm = location.search.match(/[?&]tab=([a-z]+)/);
+    if (tabm) UI.tab = tabm[1];
+    var ff = location.search.match(/[?&]ff=(\d+)/);
+    if (ff) for (var fi = 0; fi < parseInt(ff[1], 10) && S && !S.ended; fi++) devAdvance();
+    if (/[?&]end=1/.test(location.search) && S && !S.ended) { S.finalChoice = 'claim'; Core.finish(S); }
+    if (/[?&]sheet=1/.test(location.search)) { UI.sheet = { title: '月报', text: (S.lastReport || []).join('\n') }; }
+    UI.team = S ? S.disciples.filter(function (d) { return d.role !== '宗主'; }).slice(0, 2).map(function (d) { return d.id; }) : [];
+  }
+
+  render();
+  window.__ZONG = { get S() { return S; }, Core: Core, DATA: DATA };
+})();
+
+</script>
+</body>
+</html>
