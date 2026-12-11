@@ -45,7 +45,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add index.html
             git commit -m "chore: 首次构建自动引入游戏单文件"
-            git push
+            git push origin HEAD:main
           fi
 
       - name: 安装 cordova
@@ -55,7 +55,7 @@ jobs:
         run: |
           set -e
           rm -rf build
-          cordova create build com.qinglanshan.zongmenzhi 宗门志
+          cordova create build com.qinglanshan.zongmenzhi zongmenzhi
           rm -rf build/www
           mkdir -p build/www
           cp index.html build/www/index.html
