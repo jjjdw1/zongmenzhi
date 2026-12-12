@@ -1501,6 +1501,23 @@ var Core = (function () {
     return { lingshi: '灵石', lingmi: '灵米', caoyao: '草药', mucai: '木材', kuangshi: '矿石', shengwang: '声望' }[k] || k;
   }
 
+  /* 山下行商：把压库的药材、矿料换成灵石 */
+  var SELL = {
+    herb: { costKey: 'caoyao', cost: 30, gain: 10, name: '药材' },
+    ore: { costKey: 'kuangshi', cost: 20, gain: 6, name: '矿料' }
+  };
+  function sell(s, kind) {
+    var d = SELL[kind];
+    if (!d) return { ok: false, msg: '行商不做这门生意。' };
+    if (s.res[d.costKey] < d.cost) {
+      return { ok: false, msg: '行商不收零碎：' + d.name + ' 需 ' + d.cost + '，现在只有 ' + Math.floor(s.res[d.costKey]) + '。' };
+    }
+    s.res[d.costKey] -= d.cost;
+    s.res.lingshi += d.gain;
+    addLog(s, '山下行商：' + d.cost + ' ' + d.name + '换 ' + d.gain + ' 灵石。', 'trade');
+    return { ok: true, msg: d.name + ' -' + d.cost + '，灵石 +' + d.gain + '。库房轻了，账面也活了。' };
+  }
+
   /* ---------------- 政策 ---------------- */
   function setPolicy(s, pid) {
     if (s.month < s.policyLock) return { ok: false, msg: '政策每三月一换，还需等 ' + (s.policyLock - s.month) + ' 个月。' };
@@ -2378,7 +2395,7 @@ var Core = (function () {
   /* ---------------- 导出 ---------------- */
   return {
     newGame: newGame, caps: caps, coreCount: coreCount, prodPreview: prodPreview, assignJob: assignJob,
-    upgradeCost: upgradeCost, upgrade: upgrade, setPolicy: setPolicy,
+    upgradeCost: upgradeCost, upgrade: upgrade, setPolicy: setPolicy, sell: sell,
     diplomacy: diplomacy, DIPLO: DIPLO, power: power, guard: guard,
     explore: explore, scout: scout, chooseOption: chooseOption, endMonth: endMonth,
     recruit: recruit, observeCandidate: observeCandidate, hire: hire,
@@ -2722,6 +2739,14 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = Core; }
     h += '</div>';
 
     h += '<div class="card"><div class="li muted">第一版核心弟子上限 16 人。主殿、居所、灵田、导师四项，任何一项短了都收不下人。</div></div>';
+
+    h += '<div class="sec-h"><span class="sec-t">山下行商</span><span class="sec-n">草药 ' + S.res.caoyao + ' · 矿石 ' + S.res.kuangshi + '</span></div>';
+    h += '<div class="card">' +
+      '<div class="li muted">堆在库房里的东西不生钱。行商按老价钱收，一手交料一手交灵石。</div>' +
+      '<div class="jobs" style="margin-top:8px">' +
+      '<button class="chip" data-act="sell:herb"' + (S.res.caoyao >= 30 ? '' : ' disabled') + '>售药材 30 草药 → 10 灵石</button>' +
+      '<button class="chip" data-act="sell:ore"' + (S.res.kuangshi >= 20 ? '' : ' disabled') + '>售矿料 20 矿石 → 6 灵石</button>' +
+      '</div></div>';
     return h;
   }
 
@@ -2955,6 +2980,10 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = Core; }
       var r1 = Core.assignJob(S, p[1], p[2]);
       if (!r1.ok) openSheet('不行', r1.msg); else { save(); render(); }
       return;
+    }
+    if (cmd === 'sell') {
+      var rsl = Core.sell(S, p[1]);
+      save(); openSheet(rsl.ok ? '山下行商' : '行商摇头', rsl.msg); return;
     }
     if (cmd === 'observe') {
       var r2 = Core.observeCandidate(S, parseInt(p[1], 10));
