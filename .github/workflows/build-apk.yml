@@ -51,15 +51,13 @@ jobs:
       - name: 安装 cordova
         run: npm i -g cordova@12
 
-      - name: 安装 Gradle 8.11 并置顶 PATH
+      - name: 安装 Gradle 8.11（Cordova 12 不兼容 Gradle 9）
         run: |
           set -e
           curl -sSL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip
           unzip -q /tmp/g.zip -d "$HOME"
-          GRADLE_BIN="$HOME/gradle-8.11.1/bin"
-          echo "$GRADLE_BIN" >> "$GITHUB_PATH"
-          echo "GRADLE_BIN=$GRADLE_BIN" >> "$GITHUB_ENV"
-          "$GRADLE_BIN/gradle" -v
+          echo "$HOME/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+          "$HOME/gradle-8.11.1/bin/gradle" -v
 
       - name: 生成安卓工程
         run: |
@@ -96,12 +94,9 @@ jobs:
       - name: 构建 APK
         run: |
           set -o pipefail
-          export PATH="${GRADLE_BIN}:$PATH"
           which -a gradle || true
-          gradle -v | head -5 || true
           cd build
-          echo "org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=512m" >> gradle.properties
-          cordova build android -- --gradleArg=-Xmx3g 2>&1 | tee ../ci-build.log
+          cordova build android 2>&1 | tee ../ci-build.log
 
       - name: 失败时回传构建日志
         if: failure()
@@ -122,6 +117,17 @@ jobs:
           echo "APK: $APK"
           cp "$APK" out/zongmenzhi.apk
           ls -lh out
+
+      - name: 成功后清掉临时日志
+        if: success()
+        run: |
+          if [ -f ci-log.txt ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git rm -f ci-log.txt
+            git commit -m "chore: 构建已恢复正常，移除日志" || true
+            git push origin HEAD:main || true
+          fi
 
       - name: 发布到 Release
         if: success()
