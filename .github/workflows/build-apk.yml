@@ -59,6 +59,19 @@ jobs:
           echo "$HOME/gradle-8.11.1/bin" >> "$GITHUB_PATH"
           "$HOME/gradle-8.11.1/bin/gradle" -v
 
+      - name: 安装 Android build-tools 33.0.2
+        run: |
+          set -e
+          SDKMAN=""
+          for p in "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_HOME/cmdline-tools/bin/sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"; do
+            if [ -x "$p" ]; then SDKMAN="$p"; break; fi
+          done
+          echo "sdkmanager: $SDKMAN"
+          if [ -z "$SDKMAN" ]; then echo "未找到 sdkmanager"; exit 1; fi
+          yes | "$SDKMAN" --licenses > /dev/null 2>&1 || true
+          "$SDKMAN" "build-tools;33.0.2" "platforms;android-33" 2>&1 | tail -5
+          ls "$ANDROID_HOME/build-tools"
+
       - name: 生成安卓工程
         run: |
           set -e
