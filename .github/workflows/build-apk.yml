@@ -84,9 +84,25 @@ jobs:
           echo "图标已替换：$ICON"
 
       - name: 构建 APK
-        run: cd build && cordova build android
+        run: |
+          set -o pipefail
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          cd build
+          echo "org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=512m" >> gradle.properties
+          cordova build android -- --gradleArg=-Xmx3g 2>&1 | tee ../ci-build.log
+
+      - name: 失败时回传构建日志
+        if: failure()
+        run: |
+          tail -n 400 ci-build.log > ci-log.txt 2>/dev/null || echo "no log" > ci-log.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ci-log.txt
+          git commit -m "ci: 回传构建日志" || true
+          git push origin HEAD:main || true
 
       - name: 收集产物
+        if: success()
         run: |
           set -e
           mkdir -p out
@@ -95,7 +111,17 @@ jobs:
           cp "$APK" out/zongmenzhi.apk
           ls -lh out
 
+      - name: 发布到 Release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 宗门志：七席空悬 v1.0.0
+          body: 文字单机宗门策略沙盒。单文件 H5，离线可玩。
+          files: out/zongmenzhi.apk
+
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: zongmenzhi-apk
           path: out/zongmenzhi.apk
