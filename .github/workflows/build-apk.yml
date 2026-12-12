@@ -51,6 +51,16 @@ jobs:
       - name: 安装 cordova
         run: npm i -g cordova@12
 
+      - name: 安装 Gradle 8.11 并置顶 PATH
+        run: |
+          set -e
+          curl -sSL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip
+          unzip -q /tmp/g.zip -d "$HOME"
+          GRADLE_BIN="$HOME/gradle-8.11.1/bin"
+          echo "$GRADLE_BIN" >> "$GITHUB_PATH"
+          echo "GRADLE_BIN=$GRADLE_BIN" >> "$GITHUB_ENV"
+          "$GRADLE_BIN/gradle" -v
+
       - name: 生成安卓工程
         run: |
           set -e
@@ -86,7 +96,9 @@ jobs:
       - name: 构建 APK
         run: |
           set -o pipefail
-          echo "ANDROID_HOME=$ANDROID_HOME"
+          export PATH="${GRADLE_BIN}:$PATH"
+          which -a gradle || true
+          gradle -v | head -5 || true
           cd build
           echo "org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=512m" >> gradle.properties
           cordova build android -- --gradleArg=-Xmx3g 2>&1 | tee ../ci-build.log
@@ -117,7 +129,7 @@ jobs:
         with:
           tag_name: v1.0.0
           name: 宗门志：七席空悬 v1.0.0
-          body: 文字单机宗门策略沙盒。单文件 H5，离线可玩。
+          body: 文字单机宗门策略沙盒，单文件 H5，离线可玩。
           files: out/zongmenzhi.apk
 
       - uses: actions/upload-artifact@v4
